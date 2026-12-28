@@ -3591,7 +3591,12 @@ impl Tool {
             (StepKind::Read | StepKind::Edit, Some(path), _) => {
                 let inside = folder.and_then(|folder| path.strip_prefix(folder).ok());
                 match shelf.find(path).filter(|_| inside.is_none()) {
-                    Some((skill, inner)) => Path::new(skill).join(inner).display().to_string(),
+                    // The names of files in a skill are the same on all systems.
+                    Some((skill, inner)) => {
+                        let names = inner.iter().map(|name| name.to_string_lossy());
+                        let names: Vec<_> = [skill.into()].into_iter().chain(names).collect();
+                        names.join("/")
+                    }
                     None => inside.unwrap_or(path).display().to_string(),
                 }
             }
