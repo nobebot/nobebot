@@ -286,7 +286,7 @@ mod with_stand_ins {
         let put = |folder: &str, name: &str, version: &str| {
             let program = program(version);
             format!(
-                "mkdir -p \"$HOME/{folder}\"\ncat >\"$HOME/{folder}/{name}\" <<'END'\n{program}END\nchmod +x \"$HOME/{folder}/{name}\"\nenv | sed -n 's/^\\(VERSION\\|CODEX_.*\\)=/&/p' >>\"$HOME/variables\"\n"
+                "mkdir -p \"$HOME/{folder}\"\ncat >\"$HOME/{folder}/{name}\" <<'END'\n{program}END\nchmod +x \"$HOME/{folder}/{name}\"\nenv | sed -nE '/^(VERSION|CODEX_[A-Z_]*)=/p' >>\"$HOME/variables\"\n"
             )
         };
         let curl = format!(
@@ -306,9 +306,9 @@ mod with_stand_ins {
         assert_eq!(read("asked").lines().count(), 4);
         // What would have led them somewhere else is gone.
         let variables = read("variables");
-        assert!(
-            variables.lines().all(|it| it == "CODEX_NON_INTERACTIVE=1"),
-            "{variables}"
+        assert_eq!(
+            variables.lines().collect::<Vec<_>>(),
+            ["CODEX_NON_INTERACTIVE=1"; 4]
         );
     }
 
