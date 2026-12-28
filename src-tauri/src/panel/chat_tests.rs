@@ -1995,7 +1995,6 @@ impl Sim {
     }
 
     /// OpenCode asks about anything else.
-    #[cfg(unix)]
     fn ask_about(&mut self, name: &str, kind: &str, path: Option<&str>, input: Value) {
         let places = path.map(|path| json!({ "path": self.dir.0.join(path) }));
         let places: Vec<Value> = places.into_iter().collect();
