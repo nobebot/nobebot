@@ -5,7 +5,7 @@
 NobeBot is a desktop app in which a team of small pixel-art bots, run by the coding agents that
 you already use, works on your projects while you watch, answer and decide.
 
-<p align="center"><img src="docs/demo.gif" alt="A team of bots works on a project in NobeBot" width="800"></p>
+<p align="center"><img src="docs/demo.gif" alt="A bot in NobeBot answers in the chat and changes two files. Then the team works on the cards of a board, and an accepted card moves to Done." width="800"></p>
 
 > **Status:** version 0.1, early development, tested only on Linux. There are no installers to
 > download yet, so you [build it yourself](#running-it). NobeBot is source-available and free for
