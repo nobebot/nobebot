@@ -1,0 +1,79 @@
+name: Build app
+description: Lint and test NobeBot on the current runner, and optionally bundle it
+
+inputs:
+  bundles:
+    description: Comma-separated Tauri bundle types. Leave empty to only lint and test.
+    default: ""
+  artifact:
+    description: Name of the uploaded artifact
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: lts/*
+        cache: npm
+
+    - name: Install Rust
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal --component clippy,rustfmt
+        rustup default stable
+
+    # Third-party action, pinned to the v2.9.3 commit.
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      with:
+        workspaces: src-tauri
+
+    - name: Install frontend dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Check OpenCode plugin
+      shell: bash
+      run: |
+        npm run check:plugin
+        npm run test:plugin
+
+    # The list is the same for all systems, so checking it once is enough.
+    - name: Check license texts
+      if: runner.os == 'Linux'
+      shell: bash
+      run: npm run licenses -- --check
+
+    # Clippy needs dist/, because Tauri embeds it at compile time.
+    - name: Test and build frontend
+      shell: bash
+      run: |
+        npm run test:shapes
+        npm run build
+
+    - name: Check Rust code
+      shell: bash
+      working-directory: src-tauri
+      run: |
+        cargo fmt --check
+        cargo clippy --all-targets --locked -- -D warnings
+        cargo test --locked
+
+    - name: Bundle
+      if: inputs.bundles != ''
+      shell: bash
+      env:
+        BUNDLES: ${{ inputs.bundles }}
+      run: npm run tauri -- build --bundles "$BUNDLES" -- --locked
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: inputs.bundles != ''
+      with:
+        name: ${{ inputs.artifact }}
+        path: |
+          src-tauri/target/release/bundle/*/*.deb
+          src-tauri/target/release/bundle/*/*.AppImage
+          src-tauri/target/release/bundle/*/*.exe
+          src-tauri/target/release/bundle/*/*.dmg
+        if-no-files-found: error
+        retention-days: 7

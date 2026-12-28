@@ -1,0 +1,271 @@
+{
+  "claude": {
+    "version": "2.1.357",
+    "files": {
+      "macos-arm64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/darwin-arm64/claude",
+        "hash": "c48f67bce7a56f3ee13922cb03cc0e5eaf5ced60bd23b4b367d9c77e6dc9d091",
+        "size": 339726896
+      },
+      "macos-x64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/darwin-x64/claude",
+        "hash": "e391db5626b40e5423be5dbf42ab45edcb13b23557098286a8226768111917a9",
+        "size": 318231440
+      },
+      "linux-arm64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-arm64/claude",
+        "hash": "24c6673a7169401174a57bda888e38ed27fa0d8823b6214db9c90d907b285754",
+        "size": 350676552
+      },
+      "linux-x64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude",
+        "hash": "13a0a73b1ffac5dd027d6ae91715fe2d23f5c64d6a48ddf70b7012f9ece5dc62",
+        "size": 326443696
+      },
+      "linux-arm64-musl": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-arm64-musl/claude",
+        "hash": "30d708caca844a14a3def554e66cd4f0f14746500bbf19ec1f02238314d4acd0",
+        "size": 341996568
+      },
+      "linux-x64-musl": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64-musl/claude",
+        "hash": "79b347f084dbcaa01eafc888531492a12e80177175ac2c6d47500f0d8fba0479",
+        "size": 317068496
+      },
+      "windows-x64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/win32-x64/claude.exe",
+        "hash": "3be5ad1bd64cb4da4e88828513d7a91d4e0c554571b70251a68fca162154ce18",
+        "size": 328507040
+      },
+      "windows-arm64": {
+        "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/win32-arm64/claude.exe",
+        "hash": "a1479046b237a67b56ab0824985c6225abcee996bb8f040dc02a884ff49e2f1c",
+        "size": 348870816
+      }
+    },
+    "npm": {
+      "main": {
+        "name": "@anthropic-ai/claude-code",
+        "integrity": "sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==",
+        "size": 33179
+      },
+      "parts": {
+        "macos-arm64": {
+          "name": "@anthropic-ai/claude-code-darwin-arm64",
+          "integrity": "sha512-oiO8S5BKdb2Tg21ZLjBt03IaaZHLi0yjDXkEIbEjJ5nr2T5ZTy9YEQkiZFvYFvwMkZLmSs44T/YYfPveiep5Aw==",
+          "size": 160555552
+        },
+        "macos-x64": {
+          "name": "@anthropic-ai/claude-code-darwin-x64",
+          "integrity": "sha512-zRi1glWGlbMZnWpWQNP0TnSsX5UeVCPhHR6hgnUBpNYcPwCK4k9luNijjPjptmnjxHspi5Oe2qKb+byp803CSA==",
+          "size": 159661747
+        },
+        "linux-arm64": {
+          "name": "@anthropic-ai/claude-code-linux-arm64",
+          "integrity": "sha512-nlk6ddY0na3Gk3u70eyLv/kJPeAUZ+eJqGSY377alL2zvZ+3yJbCriHhmQGgBD9QsiAgLjrAqYufE8Di++14pg==",
+          "size": 170281909
+        },
+        "linux-x64": {
+          "name": "@anthropic-ai/claude-code-linux-x64",
+          "integrity": "sha512-J15D4dJr5UXTR8/wfz6nZYPaxizPnRlVGAeWnGrAhjxUjOzpt8tLeK41AXpTbH5XkxzvdhqcpxskewfLPh9kwg==",
+          "size": 165741239
+        },
+        "linux-arm64-musl": {
+          "name": "@anthropic-ai/claude-code-linux-arm64-musl",
+          "integrity": "sha512-kFNalfFJDJbd71ACdGErKimAiMFTYO9hWmIT9+75GsPX7EheR26z77aFHq37r+2OOh90KV8+25nEcmU/+J/Ohw==",
+          "size": 165061478
+        },
+        "linux-x64-musl": {
+          "name": "@anthropic-ai/claude-code-linux-x64-musl",
+          "integrity": "sha512-Usmx4SJexu9aoA+tccecTJuzkQpfchHfAk+jFY25t6udNjRJ8c/KdUGoysnrvlzD3LthCdrfo20Rr2OxZRy7rw==",
+          "size": 160572382
+        },
+        "windows-x64": {
+          "name": "@anthropic-ai/claude-code-win32-x64",
+          "integrity": "sha512-/Jf+46Z2miDNGQZzYuGNApikSv7ZmhOxAzMw2z102vpl7Sy7EyIG0AbV2ClhqY6zKRvdR5IbABqTHfih5ifYAg==",
+          "size": 168631271
+        },
+        "windows-arm64": {
+          "name": "@anthropic-ai/claude-code-win32-arm64",
+          "integrity": "sha512-SnXP/dhFE+eYHAPtcJDmce8eTb301xMsZ4SksjHPm55WlO7BsYxYnD9+RUEOJvAnfI10zzU10FlDcdqQ48/tvA==",
+          "size": 169736488
+        }
+      }
+    }
+  },
+  "opencode": {
+    "version": "2.6.7",
+    "files": {
+      "linux-x64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.6.7.tgz",
+        "hash": "e297e99b4aa662eac53d625edf47affe1c3a053b9bd2681d2e4060aae913b10c703a1fc3205d1eac9b01d2649b4fa5523094bc8bf6721e530e41502f49f6ef44",
+        "size": 129175655
+      },
+      "linux-x64-baseline": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-x64-baseline/-/cli-linux-x64-baseline-2.6.7.tgz",
+        "hash": "132c7d834131926d44ba408bf0558e4b00557ee3713941c1273fe1b098e2ce38fea010fceaeb577c9f1cb3db9c1a827ebe2a6965edd47ea1526904bafb7f5198",
+        "size": 129175642
+      },
+      "linux-arm64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.6.7.tgz",
+        "hash": "028ac74bf02360c39edbc248fc458156934b7fb79048ca54f2c19ff2b2bc484362c6d88a1ad6313d119dc0fbcd515b727fee6db95822c2698e8997624b82b552",
+        "size": 126946683
+      },
+      "macos-x64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-darwin-x64/-/cli-darwin-x64-2.6.7.tgz",
+        "hash": "728d091c0f9667e0beff40d8e24b75e51e7e21508e3d62c964efe794e79fe0dc68282eb0eeaecb8eaf58ca44e941f3768dcb0d4cb51ac63175becfa2dfe6400a",
+        "size": 114002153
+      },
+      "macos-x64-baseline": {
+        "url": "https://registry.npmjs.org/@opencode/cli-darwin-x64-baseline/-/cli-darwin-x64-baseline-2.6.7.tgz",
+        "hash": "3a78a73d781d2fff439794d8c4f002ecb3681b8a32514c9c13bfa7267b05dc8bcef5a861f1959f1f174e13c951748f17f1896a99ded8cc683e3d981b5c748f67",
+        "size": 114002099
+      },
+      "macos-arm64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-darwin-arm64/-/cli-darwin-arm64-2.6.7.tgz",
+        "hash": "9a0014c695fb995a50472314684170dbf6d923a1a2552af9e9a082112849187441f806081bd6d9863ffebf85422130a505b5152b1bbc3d5d50e85dad58062d1f",
+        "size": 113754522
+      },
+      "windows-x64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-windows-x64/-/cli-windows-x64-2.6.7.tgz",
+        "hash": "19cc94ee3fb843c4965f7ba79beff5e5b864a767bcdb33020b3bdd1a61b9ccacdef0ea2a141e140ee12502d403c0b5443decd14ce775913b30e641b393242c16",
+        "size": 131326699
+      },
+      "windows-x64-baseline": {
+        "url": "https://registry.npmjs.org/@opencode/cli-windows-x64-baseline/-/cli-windows-x64-baseline-2.6.7.tgz",
+        "hash": "c1bb246fd2d55ad5d62eeca22f71b74857c663e53950d90941472700a2d4153665443fb9c867a2d70a13a79db3aae67e7f53946506f384011c94553bd60c78e4",
+        "size": 131326814
+      },
+      "windows-arm64": {
+        "url": "https://registry.npmjs.org/@opencode/cli-windows-arm64/-/cli-windows-arm64-2.6.7.tgz",
+        "hash": "81c449ce8e628c4cbaeee203be0f3f575acb7997c4d6f289510be692679b8c067e131924d2ac1852fdcc09137e0161991cb6a53f9a6505fade1fc4cb17d091d5",
+        "size": 124010972
+      },
+      "linux-x64-musl": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-x64-musl/-/cli-linux-x64-musl-2.6.7.tgz",
+        "hash": "cd12483c17cb0ae3ac197d0d2a4dc0ea68aefacfd0d73a4518a534bf964a4128fbd29915e59a3c3895503137cd8508facfd44f420ef241b4e9eccdf16c5c0605",
+        "size": 128643326
+      },
+      "linux-x64-baseline-musl": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-x64-baseline-musl/-/cli-linux-x64-baseline-musl-2.6.7.tgz",
+        "hash": "f895d4af1c969e4d2219036e75146e8fd93102d044306089809af79e83779f08d487cdf31dac6ba961e014c13fc294ab41b907a52b61ec69efe6ed90c19bee51",
+        "size": 128643327
+      },
+      "linux-arm64-musl": {
+        "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.6.7.tgz",
+        "hash": "69ac4c5995a6d8f661d0a525eadedac4422252418847fcd6b6cc3f8ff97f6f197b39fa7c19d7eb7345e5b7ec1817c2e50ebf584bc4d51931b142bfc22b942f03",
+        "size": 125865809
+      }
+    },
+    "npm": {
+      "main": {
+        "name": "@opencode/cli",
+        "integrity": "sha512-T+EDqxKaa84+A3nfkIGPg6V6GTpHe8lCbeSGCMDELCbX3D9B+IzOW4+i9diM8sOx45HVUWwgrtdYBTQQz3cTkA==",
+        "size": 3299
+      },
+      "parts": {
+        "linux-x64": {
+          "name": "@opencode/cli-linux-x64",
+          "integrity": "sha512-4pfpm0qmYurFPWJe30ev/hw6BTub0mgdLkBgqukTsQxwOh/DIF0erJsB0mSbT6VSMJS8i/ZyHlMOQVAvSfbvRA==",
+          "size": 129175655
+        },
+        "linux-x64-baseline": {
+          "name": "@opencode/cli-linux-x64-baseline",
+          "integrity": "sha512-Eyx9g0Exkm1EukCL8FWOSwBVfuNxOUHBJz/hsJjizjj+oBD86utXfJ8cs9ucGoJ+vippZe3UfqFSaQS6+39RmA==",
+          "size": 129175642
+        },
+        "linux-arm64": {
+          "name": "@opencode/cli-linux-arm64",
+          "integrity": "sha512-AorHS/AjYMOe28JI/EWBVpNLf7eQSMpU8sGf8rK8SENixtiKGtYxPRGdwPvNUVtyf+5tuVgiwmmOiZdiS4K1Ug==",
+          "size": 126946683
+        },
+        "macos-x64": {
+          "name": "@opencode/cli-darwin-x64",
+          "integrity": "sha512-co0JHA+WZ+C+/0DY4kt15R5+IVCOPWLJZO/nlOef4NxoKC6w7q7Ljq9YykTpQfN2jcsNTLUaxjF1vs+i3+ZACg==",
+          "size": 114002153
+        },
+        "macos-x64-baseline": {
+          "name": "@opencode/cli-darwin-x64-baseline",
+          "integrity": "sha512-OninPXgdL/9Dl5TYxPAC7LNoG4oyUUycE7+nJnsF3IvO9ahh8ZWfHxdOE8lRdI8X8Ylqmd7YzGg+PZgbXHSPZw==",
+          "size": 114002099
+        },
+        "macos-arm64": {
+          "name": "@opencode/cli-darwin-arm64",
+          "integrity": "sha512-mgAUxpX7mVpQRyMUaEFw2/bZI6GiVSr56aCCEShJGHRB+AYIG9bZhj/+v4VCITClBbUVKxu8PV1Q6F2tWAYtHw==",
+          "size": 113754522
+        },
+        "windows-x64": {
+          "name": "@opencode/cli-windows-x64",
+          "integrity": "sha512-GcyU7j+4Q8SWX3unm+/15bhkp2e82zMCCzvdGmG5zKze8OoqFB4UDuElAtQDwLVEPezRTOd1kTsw5kGzkyQsFg==",
+          "size": 131326699
+        },
+        "windows-x64-baseline": {
+          "name": "@opencode/cli-windows-x64-baseline",
+          "integrity": "sha512-wbskb9LVWtXWLuyiL3G3SFfGY+U5UNkJQUcnAKLUFTZlRD+5yGei1woTp52zquZ+f1OUZQbzhAEclFU71gx45A==",
+          "size": 131326814
+        },
+        "windows-arm64": {
+          "name": "@opencode/cli-windows-arm64",
+          "integrity": "sha512-gcRJzo5ijEy67uIDvg8/V1rLeZfE1vKJUQvmkmebjAZ+Exkk0qwYUv3MCRN+AWGZHLalP5plBfreH8TLF9CR1Q==",
+          "size": 124010972
+        },
+        "linux-x64-musl": {
+          "name": "@opencode/cli-linux-x64-musl",
+          "integrity": "sha512-zRJIPBfLCuOsGX0NKk3A6miu+s/Q1zpFGKU0v5ZKQSj70pkV5Zo8OJVQMTfNhQj6z9RPQg7yQbTp7M3xbFwGBQ==",
+          "size": 128643326
+        },
+        "linux-x64-baseline-musl": {
+          "name": "@opencode/cli-linux-x64-baseline-musl",
+          "integrity": "sha512-+JXUrxyWnk0iGQNudRRuj9kxAtBEMGCJgJr3noN3nwjUh83zHaxrqWHgFME/wpSrQbkHpSth7Gnv5u2QwZvuUQ==",
+          "size": 128643327
+        },
+        "linux-arm64-musl": {
+          "name": "@opencode/cli-linux-arm64-musl",
+          "integrity": "sha512-aaxMWZWm2PZh0KUl6t7axEIiUkGIR/zWtsw/j/l/bxl7Ofp8Gdfrc0Xlt+wYF8LlDr9YS8TVGTGxQr/CK5QvAw==",
+          "size": 125865809
+        }
+      }
+    }
+  },
+  "antigravity": {
+    "version": "1.6.3",
+    "files": {
+      "linux-x64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-x64/cli_linux_x64.tar.gz",
+        "hash": "f54007ef7aaafea36535459780c4450f86bf37c402503a87d880363645400eab63fda19fcf2deb55e451bbf901968ece1590e648a91e43be3ac072314ce1104f",
+        "size": 132483178
+      },
+      "linux-arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-arm/cli_linux_arm64.tar.gz",
+        "hash": "2dfabab22d081f94d9b6abfddd2a06dc2afacbd64fc13889d128f644c1cdc1742db510351c38925a12d1f5da2c7c9bab5ce88f938df62517d8205e4e25b741a6",
+        "size": 121466545
+      },
+      "macos-x64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/darwin-x64/cli_mac_x64.tar.gz",
+        "hash": "ddf391a886e021effcdbeee9eabaee4650c76c6211a42c7b0031596a04fe36709b34b8a626974e2b4c832851b6f92b8d6ab4487a7eeeb896bdd5bf5f478dd4b1",
+        "size": 121424069
+      },
+      "macos-arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/darwin-arm/cli_mac_arm64.tar.gz",
+        "hash": "715a299e17b68ae6231e33f5759cc96d8f96294bee14b2774d62559e42a97e65cb9663bf8aeb79f50aaadf0277fc1a013a750a180f8fbe42e607bcf22f65e78d",
+        "size": 113038671
+      },
+      "windows-x64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/windows-x64/cli_windows_x64.exe",
+        "hash": "b9948976bc16b9afd21d15c049c57402741eabf16510ed892760c706e2474d82004bdf1f72a9adf730b9ace56e01fffd60005a4f11e00f691210c0d87d1b06f8",
+        "size": 333421112
+      },
+      "windows-arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/windows-arm/cli_windows_arm64.exe",
+        "hash": "b18727277d55f9572ef7772cdd2ff83689a416bf49c7a379d95178dc9c8213acc95baf802f3028d98b7e7d43afd2ce9a71d3a0d1f6223ab3adc61b2085682da4",
+        "size": 309665144
+      }
+    },
+    "npm": null
+  },
+  "codex": {
+    "version": "0.180.0",
+    "files": {},
+    "npm": null
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "dock",
+  "description": "The dock may only be dragged, listen to events, and use the commands in permissions/dock.toml.",
+  "windows": ["dock"],
+  "permissions": ["dock-commands", "core:window:allow-start-dragging", "core:event:allow-listen"]
+}

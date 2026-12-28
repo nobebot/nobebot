@@ -1,0 +1,16 @@
+# Dependencies and builds. See also src-tauri/.gitignore.
+node_modules/
+dist/
+*.tsbuildinfo
+*.tgz
+
+# Logs
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Claude Code: local settings and worktrees
+.claude/

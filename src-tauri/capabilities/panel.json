@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "panel",
+  "description": "The panel may only listen to events, and use the commands in permissions/panel.toml.",
+  "windows": ["panel"],
+  "permissions": ["panel-commands", "core:event:allow-listen"]
+}

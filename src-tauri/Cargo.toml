@@ -1,0 +1,46 @@
+[package]
+name = "nobebot"
+version = "0.1.0"
+description = "A team of pixel-art bots, run by your coding agents, that works on your projects"
+authors = ["NobeBot"]
+license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/nobebot/nobebot"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.23"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde"] }
+flate2 = "1.1"
+getrandom = "0.4"
+notify-rust = "4.19.1"
+regex = "1.13.2"
+rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-controls-v6"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+similar = "3"
+tar = { version = "0.4", default-features = false }
+tauri = { version = "2", features = [] }
+tauri-plugin-autostart = "2"
+tokio = { version = "1.55.0", features = ["net"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls", "platform-verifier"] }
+
+# The same version as Tauri uses. For the parts of the dock that take clicks.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+# For ending an engine as Ctrl+C does.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

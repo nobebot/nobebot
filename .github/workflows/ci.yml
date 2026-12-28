@@ -1,0 +1,79 @@
+name: CI
+
+# To save CI minutes, pushes and pull requests only run on Linux. Windows and macOS run before
+# a release, which begins with a tag such as v0.2.0, and when somebody starts them by hand.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        options: [windows and macos, windows, macos, linux, all]
+        default: windows and macos
+
+permissions:
+  contents: read
+
+# A new push cancels the older run for the same branch or pull request.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux x64
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["linux", "all"]'), inputs.platforms)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils
+
+      - uses: ./.github/actions/build-app
+        with:
+          # Pull requests only lint and test, to save CI minutes.
+          bundles: ${{ github.event_name != 'pull_request' && 'deb,appimage' || '' }}
+          artifact: nobebot-linux-x64
+
+  windows:
+    name: Windows x64
+    if: startsWith(github.ref, 'refs/tags/v') || contains(fromJSON('["windows", "windows and macos", "all"]'), inputs.platforms)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-app
+        with:
+          bundles: nsis
+          artifact: nobebot-windows-x64
+
+  macos:
+    name: macOS arm64
+    if: startsWith(github.ref, 'refs/tags/v') || contains(fromJSON('["macos", "windows and macos", "all"]'), inputs.platforms)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-app
+        with:
+          bundles: app,dmg
+          artifact: nobebot-macos-arm64

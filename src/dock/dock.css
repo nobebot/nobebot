@@ -1,0 +1,706 @@
+@import "../palette.css";
+
+:root {
+  /* How many pixels of the screen one CSS pixel has, see figure.ts. */
+  --dpr: 1;
+  /* The user can make all texts bigger or smaller, see own.ts. */
+  --type: 1;
+  /* How big a pixel of the bots in the bar is. */
+  --scale: 2;
+  /* The room of one bot in the bar. */
+  --seat: 56px;
+  /* The color of a mood, see below. */
+  --mood: var(--free);
+  color-scheme: dark;
+}
+
+[data-size="medium"] {
+  --scale: 3;
+  --seat: 86px;
+}
+
+[data-size="large"] {
+  --scale: 4;
+  --seat: 112px;
+}
+
+[data-mood="working"] {
+  --mood: var(--busy);
+}
+
+[data-mood="waiting"] {
+  --mood: var(--asks);
+}
+
+[data-mood="done"] {
+  --mood: var(--good);
+}
+
+[data-mood="failed"] {
+  --mood: var(--wrong);
+}
+
+[data-mood="free"] {
+  --mood: var(--free);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  color: var(--text);
+  font-family: system-ui, "Noto Sans", sans-serif;
+  font-size: calc(13px * var(--type));
+  line-height: 1.45;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* White cannot get any brighter. */
+button.primary:hover:not(:disabled) {
+  background: var(--pressed);
+  filter: none;
+}
+
+:focus {
+  outline: 0;
+}
+
+.keys :focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The bar, and what opens next to it. The shadows are outside of what can be clicked. */
+
+#bar,
+#box,
+#bubble {
+  position: absolute;
+}
+
+#bar,
+.card,
+.list,
+.menu,
+#bubble {
+  border-radius: 20px;
+  background: var(--back);
+  box-shadow: inset 0 0 0 1px var(--hair), 0 4px 16px var(--shadow);
+}
+
+#bar {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  padding: 4px 8px;
+  border-radius: var(--pill);
+  cursor: grab;
+}
+
+#bar.upright {
+  flex-direction: column;
+  padding: 8px 4px;
+}
+
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+}
+
+.seat {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--seat);
+  height: var(--seat);
+  padding: 0;
+  background: none;
+}
+
+.seat:is(:hover, .open) {
+  filter: none;
+}
+
+.seat .face {
+  transition: translate 120ms ease-out;
+}
+
+.seat:is(:hover, .open) .face {
+  translate: 0 -2px;
+}
+
+.face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.face canvas {
+  --side: 20;
+  --size: calc(var(--side) * round(var(--scale) * var(--dpr) * 1px, 1px) / var(--dpr));
+  display: block;
+  grid-area: 1 / 1;
+  width: var(--size);
+  height: var(--size);
+  image-rendering: pixelated;
+}
+
+/* The body is at the bottom of its picture, so that it has room to hop. */
+.face .bot {
+  margin-bottom: calc(var(--size) / 5);
+}
+
+/* As big as 26 pixels of the bots, so that they have room to hop. */
+.face .ring {
+  --width: 2;
+  grid-area: 1 / 1;
+  width: calc(26px * var(--scale));
+  height: calc(26px * var(--scale));
+  rotate: -90deg;
+}
+
+[data-size="medium"] .ring {
+  --width: 1.8;
+}
+
+[data-size="large"] .ring {
+  --width: 1.6;
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--mood);
+  stroke-width: var(--width);
+  transition: stroke 200ms;
+}
+
+.ring .arc {
+  display: none;
+  stroke-linecap: round;
+}
+
+/* Nothing happens, so there is nothing to see but the bot. */
+[data-mood="free"] .track {
+  stroke: transparent;
+}
+
+[data-mood="working"] .track {
+  stroke: color-mix(in srgb, var(--mood) 28%, transparent);
+}
+
+[data-mood="working"] .arc:not([hidden]) {
+  display: inline;
+}
+
+/* Stays where it is and breathes, or goes round, see face.ts. Only as many pictures as it
+   needs to look smooth, because a bot may work for hours and every one is drawn anew. */
+.counted .arc {
+  animation: breathe 1.2s steps(8) infinite alternate;
+  transition: stroke-dasharray 300ms ease-out;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Between the bots, there is as much room for it as it needs. */
+.more {
+  margin: calc((var(--seat) - 36px) / 2) 2px;
+}
+
+.upright .more {
+  margin: 2px calc((var(--seat) - 36px) / 2);
+}
+
+/* Somebody who is not in the bar needs the user or has news. */
+.more:is([data-mood="waiting"], [data-mood="failed"], [data-mood="done"]) {
+  color: var(--mood);
+}
+
+/* How many bots have no room in the bar. */
+.more.counts {
+  font-size: 13px;
+}
+
+/* It points to where the list opens. */
+.more svg {
+  --icon: 16;
+  transition: rotate 120ms ease-out;
+}
+
+[data-opens="up"] .more:not([aria-expanded]) svg,
+[data-opens="down"] .more[aria-expanded] svg {
+  rotate: 180deg;
+}
+
+[data-opens="left"] .more svg {
+  rotate: 90deg;
+}
+
+[data-opens="right"] .more svg {
+  rotate: -90deg;
+}
+
+/* Only a line in the color of what is most important. */
+#bar.asleep {
+  width: 96px;
+  height: 14px;
+  padding: 4px;
+}
+
+#bar.asleep.upright {
+  width: 14px;
+  height: 96px;
+}
+
+#bar.asleep > * {
+  display: none;
+}
+
+#bar.asleep::before {
+  flex: 1;
+  align-self: stretch;
+  border-radius: 99px;
+  background: var(--mood);
+  content: "";
+}
+
+/* What is next to the bar. */
+
+#box {
+  display: flex;
+  width: max-content;
+}
+
+.card,
+.list,
+.menu {
+  overflow: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 320px;
+  padding: 14px 16px 16px;
+  overflow: hidden;
+}
+
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* The icons have room of their own. */
+  margin: -4px -8px -8px 0;
+}
+
+.card header .square {
+  --icon: 17;
+  width: 32px;
+  height: 32px;
+}
+
+h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(16px * var(--type));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Without a pin, it closes by itself. */
+#box:not(.pinned) .close {
+  display: none;
+}
+
+.about {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+}
+
+.status b {
+  flex: none;
+  font-weight: 400;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mood);
+}
+
+.place,
+.task,
+.log span,
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place {
+  margin-left: auto;
+  color: var(--dim);
+}
+
+.task {
+  color: var(--soft);
+}
+
+.now {
+  overflow-wrap: anywhere;
+}
+
+.now > b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-weight: 500;
+}
+
+/* A question is shown as it is, or cannot be allowed here, see card.ts. */
+.target {
+  max-height: 170px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  font: calc(12px * var(--type)) / 1.5 ui-monospace, "DejaVu Sans Mono", monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: pre-wrap;
+}
+
+.where,
+.help {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: calc(12px * var(--type));
+}
+
+.help {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+}
+
+.bar {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  height: 4px;
+}
+
+.bar i {
+  flex: 1;
+  border-radius: 99px;
+  background: var(--raised);
+}
+
+.bar .done {
+  background: var(--mood);
+}
+
+/* Nobody knows how far it is, so this only says that something happens. */
+.wandering {
+  position: relative;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--raised);
+}
+
+.wandering::before {
+  position: absolute;
+  width: 20%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mood);
+  animation: wander 1.6s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes wander {
+  from {
+    left: 0;
+  }
+  to {
+    left: 80%;
+  }
+}
+
+.count {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.log {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  color: var(--soft);
+  font-size: calc(12px * var(--type));
+  list-style: none;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+time {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* One field, with the button in it. */
+.message {
+  display: flex;
+  flex: none;
+  align-items: end;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.go {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--pill);
+}
+
+.go [data-icon] {
+  --icon: 17;
+}
+
+.go:not(:disabled) {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.go:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--pressed);
+  color: var(--ink);
+}
+
+.go [data-icon="stop"] {
+  --icon: 12;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 96px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.problem {
+  flex: none;
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+
+textarea::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+.card > p:not(.problem) {
+  color: var(--soft);
+}
+
+.list {
+  display: grid;
+  width: 320px;
+  padding: 6px;
+}
+
+.list h3 {
+  padding: 6px 8px 2px;
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+  font-weight: 600;
+}
+
+.row {
+  --scale: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 12px 3px 6px;
+  border-radius: 16px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.row:hover {
+  background: var(--over);
+  filter: none;
+}
+
+.row .about {
+  flex: 1;
+  gap: 0;
+  min-width: 0;
+}
+
+.row b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .line {
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+}
+
+.row .status {
+  flex: none;
+  color: var(--mood);
+  font-size: calc(12px * var(--type));
+}
+
+.row[data-mood="free"] .status {
+  color: var(--dim);
+}
+
+.menu {
+  display: grid;
+  min-width: 200px;
+  padding: 6px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.menu svg {
+  --icon: 17;
+  color: var(--soft);
+}
+
+.menu button:is(:hover, :focus) {
+  background: var(--chosen);
+  filter: none;
+}
+
+.menu span {
+  flex: 1;
+}
+
+#bubble {
+  width: max-content;
+  max-width: 300px;
+  padding: 8px 14px;
+  font-weight: 400;
+}
+
+#bubble b {
+  font-weight: 500;
+}
+
+#bubble span {
+  margin-left: 8px;
+  color: var(--mood);
+}
+
+.calm .wandering::before {
+  left: 40%;
+  animation: none;
+}
+
+.calm .ring .arc {
+  animation: none !important;
+}
+
+.calm .seat .face,
+.calm .more svg {
+  transition: none;
+}

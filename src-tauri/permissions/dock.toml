@@ -1,0 +1,26 @@
+# Everything that the page of the dock may ask the app for. It cannot change what bots
+# may do. tests/commands.test.ts checks that this is exactly what the page uses.
+[[permission]]
+identifier = "dock-commands"
+description = "The app commands that the dock uses."
+commands.allow = [
+  "answer_question",
+  "bot_menu",
+  "demo_state",
+  "dock_ready",
+  "drag_dock",
+  "drop_dock",
+  "focus_dock",
+  "give_task",
+  "guest_state",
+  "mark_seen",
+  "open_panel",
+  "open_talk",
+  "place_dock",
+  "quit_app",
+  "set_dock_parts",
+  "settings",
+  "stop_agent",
+  "team_state",
+  "use_language",
+]

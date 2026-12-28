@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "nobebot",
+  "bundle": {
+    "linux": {
+      "deb": {
+        "desktopTemplate": "nobebot.desktop",
+        "provides": ["nobe-bot"],
+        "conflicts": ["nobe-bot"],
+        "replaces": ["nobe-bot"]
+      },
+      "appimage": {
+        "files": {
+          "/usr/lib/nobebot/licenses/appimage.txt": "licenses/appimage.txt"
+        }
+      }
+    }
+  }
+}

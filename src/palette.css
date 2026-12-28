@@ -1,0 +1,104 @@
+/* The only colors, apart from those of the bots in assets/shapes.ts. */
+:root {
+  /* Surfaces, from the back to the front: the window, the conversation that lies on it,
+     what belongs together, and what can be pressed or floats. */
+  --back: #0e0e0f;
+  --panel: #161617;
+  --card: #202022;
+  --raised: #2b2b2e;
+  --line: #3a3a3e;
+  --shadow: rgb(0 0 0 / 55%);
+  /* Between lines, and around what floats. Thin, on any surface. */
+  --hair: rgb(255 255 255 / 8%);
+  /* Texts, from the most to the least important. */
+  --text: #efeff1;
+  --soft: #c6c6cb;
+  --dim: #a3a3aa;
+  /* Behind what is below the mouse, and what is chosen. On any surface. */
+  --over: rgb(255 255 255 / 5%);
+  --chosen: rgb(255 255 255 / 9%);
+  /* What can be pressed or is chosen, the same below the mouse, and the text on it.
+     Black and white as the logo, because colors are for bots and for how something goes. */
+  --accent: #f4f4f6;
+  --pressed: #d2d2d7;
+  --ink: #141416;
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  /* Only for how something went or stands. */
+  --good: #6bd096;
+  --warn: #f0be5f;
+  --bad: #ff9a90;
+  /* What a bot in the dock is doing. Stronger, because the lines are thin. */
+  --busy: #4f9dff;
+  --asks: #ff9636;
+  --wrong: #ff5c57;
+  --free: #75757c;
+  /* How round something is: a line or a button, what has several lines, and a window. */
+  --pill: 99px;
+  --round: 18px;
+  --window: 22px;
+  font-family: system-ui, "Noto Sans", sans-serif;
+}
+
+/* Icons. They have different sizes, but all lines are equally thick. */
+svg {
+  display: block;
+  flex: none;
+}
+
+[data-icon] {
+  --icon: 20;
+  width: calc(var(--icon) * 1px);
+  height: calc(var(--icon) * 1px);
+  /* Some parts leave their place for a moment. */
+  overflow: visible;
+  stroke-width: calc(1.7 * 24 / var(--icon));
+}
+
+[data-icon] > * {
+  transform-origin: 12px 12px;
+}
+
+[data-icon="stop"] {
+  fill: currentColor;
+}
+
+/* A button that is only an icon. */
+.square {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--soft);
+}
+
+.square:is(:hover, :focus-visible, [aria-haspopup][aria-expanded="true"]):not(:disabled) {
+  background: var(--chosen);
+  color: var(--text);
+  filter: none;
+}
+
+/* Scrollbars of our own. The standard properties would bring back those of
+   the system. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--dim) 45%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:is(:hover, :active) {
+  background-color: var(--dim);
+}
+
+::-webkit-scrollbar-corner {
+  background: none;
+}

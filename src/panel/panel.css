@@ -1,0 +1,5883 @@
+@import "../palette.css";
+
+:root {
+  /* How many pixels of the screen one CSS pixel has, see figure.ts. */
+  --dpr: 1;
+  /* The user can make all texts bigger or smaller, see own.ts. */
+  --type: 1;
+  color-scheme: dark;
+  /* The widest that a conversation gets. Longer lines are hard to read. */
+  --column: 860px;
+  /* The bar with its distance to the edge, the left panel as a strip and open, and the
+     right one. */
+  --rail: 56px;
+  --strip: 64px;
+  --wide: 268px;
+  --side-panel: 272px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: grid;
+  grid-template:
+    "rail left bar bar" 46px
+    "rail left main side" minmax(0, 1fr) / var(--rail) auto minmax(0, 1fr) var(--side-panel);
+  padding: 8px 0;
+  overflow: hidden;
+  background: var(--back);
+  color: var(--text);
+  font-size: calc(14px * var(--type));
+  line-height: 1.5;
+}
+
+.folded {
+  --side-panel: 0px;
+}
+
+.folded aside {
+  display: none;
+}
+
+/* Only for screen readers. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Bots. Every pixel of the picture (--side of them in a row) is a whole number of
+   pixels on the screen, also when the system enlarges everything. */
+canvas,
+.portrait {
+  --side: 16;
+  --scale: 2;
+  --size: calc(var(--side) * round(var(--scale) * var(--dpr) * 1px, 1px) / var(--dpr));
+}
+
+canvas {
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  image-rendering: pixelated;
+}
+
+button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-size: calc(14px * var(--type));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* White cannot get any brighter. */
+button.primary:hover:not(:disabled) {
+  background: var(--pressed);
+  filter: none;
+}
+
+/* Only for those who move with the keyboard, see keyboard.ts. */
+:focus {
+  outline: 0;
+}
+
+.keys :focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* At the left edge: what the middle of the window shows, see views.ts, and what is about
+   the whole app. It lies on the background like the conversation, and never opens. */
+
+#rail,
+#views {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#rail {
+  grid-area: rail;
+  min-height: 0;
+  margin-left: 8px;
+  /* As much as the buttons leave at their sides, so that they fit into the round ends. */
+  padding-block: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--panel);
+  box-shadow: 0 3px 16px var(--shadow);
+}
+
+#rail button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--soft);
+}
+
+#rail button:hover {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+#rail [aria-current] {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+#rail [data-icon] {
+  --icon: 21;
+}
+
+#views .count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--pill);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 16px;
+  text-align: center;
+}
+
+#views button .news {
+  top: 2px;
+  left: 26px;
+  border-color: var(--panel);
+}
+
+#views .news.waiting {
+  background-color: var(--warn);
+}
+
+/* Next to it: the team, only in the chat. A strip, until it is
+   needed. Then it pushes the conversation aside, and looks the same as when it is
+   pinned. Nothing in it moves: the texts have their places, and are cut off before. */
+
+#left {
+  grid-area: left;
+  /* Above the shadow of the conversation. */
+  z-index: 1;
+  width: var(--strip);
+  background: var(--back);
+  overflow: hidden;
+  /* Not at once, because the mouse may only pass by. */
+  transition: width 120ms ease-out 120ms;
+}
+
+/* Only with motion blur, see blur.ts. */
+#left.sliding {
+  --soft-edge: 0px;
+  mask-image: linear-gradient(to left, transparent, black var(--soft-edge));
+}
+
+/* Also while a list of it is open, and for those who come with the keyboard. */
+#left:is(:hover:not(.still), :has([aria-expanded="true"]), .keys :focus-within, .pinned *) {
+  width: var(--wide);
+  transition-delay: 60ms;
+}
+
+#list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 4px 7px 8px 6px;
+}
+
+/* Not as round as other lines. Most of the time only their beginning is seen, and that
+   would look like a circle below the icon. */
+#list > * {
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tool {
+  display: grid;
+  grid-template-columns: 52px max-content;
+  align-items: center;
+  padding: 0;
+  height: 44px;
+  background: none;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+/* The first icon of a line, right below or above each other. */
+:is(.tool, #teams [role="combobox"]) > [data-icon]:first-child {
+  --icon: 24;
+  justify-self: center;
+  color: var(--soft);
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+:is(.tool, #teams [role="combobox"], .categories button):is(:hover, [aria-selected="true"], [aria-expanded="true"]) > [data-icon]:first-child {
+  color: var(--text);
+}
+
+#open-settings {
+  margin-top: auto;
+}
+
+#teams {
+  display: flex;
+  align-items: center;
+}
+
+/* All that the padding of the list and the two buttons leave, so that nothing is cut off.
+   It cannot shrink, because the strip hides it when it is narrow. */
+#teams .select {
+  flex: none;
+  width: calc(var(--wide) - 13px - 2 * 36px);
+}
+
+#teams [role="combobox"] {
+  gap: 14px;
+  height: 42px;
+  padding: 0 9px 0 13px;
+  text-align: left;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+  font-size: calc(15px * var(--type));
+  font-weight: 700;
+}
+
+#teams [role="combobox"] > span {
+  flex: 1;
+}
+
+#teams [role="combobox"]:hover {
+  background: var(--over);
+  filter: none;
+}
+
+#teams [role="combobox"][aria-expanded="true"] {
+  background: var(--chosen);
+}
+
+#team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Whoever does not fit is reached by scrolling, and nobody gets squeezed. */
+  grid-auto-rows: max-content;
+  gap: 2px;
+  min-height: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The scrollbar has its place at the edge, whether it is needed or not. */
+#list > #team {
+  flex: 0 1 auto;
+  margin-right: -6px;
+  border-radius: 0;
+  overflow-y: scroll;
+}
+
+:is(#team, .sheet)::-webkit-scrollbar {
+  width: 6px;
+}
+
+:is(#team, .sheet)::-webkit-scrollbar-thumb {
+  border-width: 0 1px;
+}
+
+/* One conversation: a button that opens it, and the settings of the bot. */
+.bot {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bot .open {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 6px;
+  border-radius: inherit;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Inside, because everything else would be cut off. */
+.keys :is(#list :focus, #talk:focus, #steps:focus, .diff:focus) {
+  outline-offset: -2px;
+}
+
+.bot:hover {
+  background: var(--over);
+}
+
+[data-view="chat"] .bot.shown {
+  background: var(--chosen);
+}
+
+.open > canvas {
+  --side: 20;
+}
+
+/* The whole team: one bot, two side by side, three as a triangle, or a square. */
+.bot .portrait {
+  --scale: 1;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, calc(var(--size) / 2 + 1px));
+  place-content: center;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  row-gap: 2px;
+}
+
+.portrait > * {
+  grid-column: span 2;
+}
+
+.portrait .avatar {
+  --scale: 1;
+  margin: 0;
+}
+
+.portrait[data-count="1"] .avatar {
+  --scale: 2;
+  grid-column: 1 / 5;
+}
+
+.portrait[data-count="3"] :first-child {
+  grid-column: 2 / 4;
+}
+
+.portrait .more {
+  color: var(--soft);
+  font-size: calc(11px * var(--type));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bot div {
+  flex: none;
+  width: calc(var(--wide) - 80px);
+}
+
+.bot :is(b, .line, .chip) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bot .top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bot b {
+  line-height: 1.5;
+}
+
+.bot .line {
+  display: block;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+  line-height: 1.4;
+}
+
+.bot.shown .line {
+  color: var(--soft);
+}
+
+.chip {
+  flex: 0 10000 auto;
+  min-width: 48px;
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--over);
+  color: var(--soft);
+  font-size: calc(11.5px * var(--type));
+}
+
+.chip.good {
+  color: var(--good);
+}
+
+.chip.warn {
+  color: var(--warn);
+}
+
+.chip.bad {
+  color: var(--bad);
+}
+
+/* Something for the user to look at. */
+:is(.bot, #views) .news {
+  position: absolute;
+  top: 6px;
+  left: 38px;
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--back);
+  border-radius: 50%;
+  background: var(--accent) padding-box;
+}
+
+.bot.waiting .news {
+  background: var(--warn);
+}
+
+/* Only when it is needed, because it covers the end of the line. */
+.bot .settings {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--wide) - 56px);
+  /* Not see-through, because there is a text below it. */
+  background: var(--raised);
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.bot .settings:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--line);
+}
+
+.bot:is(:hover, :focus-within) .settings {
+  opacity: 1;
+}
+
+[role="switch"] {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--line);
+  appearance: none;
+  cursor: inherit;
+  transition: background 140ms;
+}
+
+[role="switch"]::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--dim);
+  content: "";
+  transition: translate 140ms ease-out;
+}
+
+[role="switch"]:checked {
+  background: var(--accent);
+}
+
+[role="switch"]:checked::before {
+  background: var(--ink);
+  translate: 16px 0;
+}
+
+/* The board needs the whole room, and so do the changes when they are a view of their own.
+   The bots and the conversation keep their size below them, so that the user finds their
+   place again. */
+body:not([data-view="chat"]) :is(#left, main, #fold) {
+  visibility: hidden;
+}
+
+body:not([data-view="chat"]) #bar {
+  grid-column: left-start / bar-end;
+  margin-left: 8px;
+}
+
+:is(#board, #skills, [data-view="changes"] #side) {
+  display: flex;
+  grid-row: main;
+  grid-column: left-start / side-end;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 3px 16px var(--shadow);
+}
+
+body:not([data-view="board"]) #board,
+body:not([data-view="skills"]) #skills,
+:is([data-view="board"], [data-view="skills"]) #side,
+/* The skills are the same in every folder and for every team. */
+[data-view="skills"] #bar > :is(#folder, #no-git, #access, #whose),
+[data-view="changes"] #tabs {
+  display: none;
+}
+
+[data-view="changes"] #page-changes {
+  width: 100%;
+  max-width: calc(var(--column) + 40px);
+  margin-inline: auto;
+  padding: 18px 20px;
+}
+
+[data-view="changes"] .last-task {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+/* The skills of the profile, see skills.ts: all of them on the left, and one of them next to it. */
+.board-bar .search {
+  position: relative;
+  width: 248px;
+}
+
+.search input:not([id]) {
+  width: 100%;
+  padding: 7px 14px 7px 36px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: calc(13px * var(--type));
+  appearance: none;
+}
+
+.search input:not([id])::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+.search input:not([id])::-webkit-search-cancel-button {
+  display: none;
+}
+
+dialog .search {
+  position: relative;
+  margin-top: 12px;
+}
+
+dialog .search input:not([id]) {
+  background: var(--back);
+}
+
+#skills > .problem {
+  padding: 0 18px 10px;
+  color: var(--warn);
+  font-size: calc(13px * var(--type));
+}
+
+#skills > .problem:empty,
+#skills.empty > .board-bar {
+  display: none;
+}
+
+.skill-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 276px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.empty > .skill-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.skill-side {
+  min-height: 0;
+  padding: 0 6px 12px 14px;
+  overflow-y: auto;
+}
+
+.skill-side .quiet {
+  padding: 8px 12px;
+}
+
+.skill-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: none;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+.skill:hover {
+  background: var(--over);
+  filter: none;
+}
+
+.skill[aria-current] {
+  background: var(--chosen);
+}
+
+.keys .skill:focus {
+  outline-offset: -2px;
+}
+
+.skill b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-size: calc(14px * var(--type));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+:is(.skill b, .changed-note, .warn-note) > [data-icon="warning"] {
+  --icon: 16;
+  flex: none;
+  color: var(--warn);
+}
+
+.skill .about {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.skill .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+  color: var(--dim);
+}
+
+.skill .source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill .users {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+.skill-columns > .shade {
+  --behind: var(--panel);
+  min-width: 0;
+  min-height: 0;
+}
+
+.skill-sheet {
+  height: 100%;
+  padding: 4px max(22px, calc((100% - 720px) / 2)) 32px 18px;
+  overflow-y: auto;
+}
+
+.skill-head .top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.skill-head h3 {
+  min-width: 0;
+  font-size: calc(20px * var(--type));
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.skill-head > p {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.skill-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+:is(.skill-tools, .file-tools) .small:has([data-icon]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+:is(.skill-tools, .file-tools) .small > [data-icon] {
+  --icon: 15;
+}
+
+.skill-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.skill-part h4 {
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 600;
+}
+
+.skill-part h5 {
+  margin-inline: 16px;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+  font-weight: 400;
+}
+
+.skill-part .quiet {
+  font-size: calc(13px * var(--type));
+}
+
+.setting.user {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.setting.user > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting p.warn {
+  color: var(--warn);
+}
+
+.changed-note,
+.warn-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: calc(13px * var(--type));
+}
+
+.changed-note {
+  align-items: center;
+}
+
+.changed-note p {
+  flex: 1;
+}
+
+.changed-note button {
+  flex: none;
+  background: var(--chosen);
+}
+
+dialog .warn-note {
+  background: var(--back);
+  color: var(--text);
+  font-size: calc(13px * var(--type));
+}
+
+.warn-note > [data-icon] {
+  margin-top: 1px;
+}
+
+/* Files that open in their place. */
+.skill-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+dialog .skill-files {
+  margin-top: 12px;
+}
+
+dialog .skill-files + .skill-files {
+  margin-top: 2px;
+}
+
+.skill-files .file [data-icon="right"] {
+  --icon: 16;
+}
+
+.skill-files .file[aria-expanded="true"] > [data-icon="right"] {
+  rotate: 90deg;
+}
+
+.skill-files .lines {
+  align-items: center;
+}
+
+.skill-files .diff {
+  max-height: min(56vh, 520px);
+  margin: 4px 8px 8px;
+}
+
+.skill-files pre {
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  font: calc(13px * var(--type)) / 1.55 "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+
+.file-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 8px 10px;
+}
+
+.script-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px 1px 7px;
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+  font-size: calc(12px * var(--type));
+}
+
+.script-tag [data-icon] {
+  --icon: 13;
+  color: inherit;
+}
+
+.skill-welcome {
+  align-self: center;
+  justify-self: center;
+  max-width: 460px;
+  padding: 24px;
+  text-align: center;
+}
+
+.skill-welcome h3 {
+  font-size: calc(20px * var(--type));
+}
+
+.skill-welcome p {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+}
+
+.skill-welcome .buttons {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.skill-welcome button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skill-welcome button [data-icon] {
+  --icon: 17;
+}
+
+.board-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px 10px;
+}
+
+.board-bar > button:not(.link) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 11px;
+  font-size: calc(13px * var(--type));
+}
+
+.board-bar > button:not(.primary, .link) {
+  background: none;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.board-bar > button:not(.primary, .link):hover:not(:disabled) {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+.board-bar > button [data-icon] {
+  --icon: 17;
+}
+
+.board-bar .space {
+  flex: 1;
+}
+
+.board-bar .link {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--warn);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-bar .link:hover {
+  text-decoration: underline;
+}
+
+.auto {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  margin: 0 12px 0 10px;
+  font-size: calc(13px * var(--type));
+}
+
+.auto:has(:disabled) {
+  opacity: 0.55;
+}
+
+.notes {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  max-height: 45%;
+  padding: 0 14px 10px;
+  overflow-y: auto;
+}
+
+.notes:empty {
+  display: none;
+}
+
+.note-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--round);
+  background: var(--card);
+}
+
+.note-box > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-box > [data-icon] {
+  margin-top: 1px;
+  color: var(--soft);
+}
+
+.note-box > button:not(.square) {
+  flex: none;
+  align-self: center;
+  font-size: calc(13px * var(--type));
+}
+
+.note-box > .square {
+  width: 28px;
+  height: 28px;
+}
+
+.note-box p {
+  max-width: 640px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+}
+
+.note-box pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.note-box ul {
+  margin: 6px 0 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+
+.news-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: none;
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+.news-row:hover {
+  background: var(--over);
+  filter: none;
+}
+
+.news-row > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In a small window, they are next to each other as well, and the user scrolls. */
+.columns {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  min-height: 0;
+  padding: 0 6px 8px;
+  overflow: auto hidden;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.column + .column {
+  border-left: 1px solid var(--hair);
+}
+
+.column h3 {
+  flex: none;
+  padding: 4px 14px 8px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 600;
+}
+
+.column .count {
+  margin-left: 7px;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.column .quiet {
+  padding: 2px 14px;
+  font-size: calc(13px * var(--type));
+}
+
+.column ol {
+  position: relative;
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.column ol:empty {
+  display: none;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  font-weight: 400;
+  text-align: left;
+  user-select: none;
+}
+
+.ticket:hover:not(:disabled) {
+  background: var(--raised);
+  filter: none;
+}
+
+/* Two lines tell enough, and the rest is in the card. */
+.ticket b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(13.5px * var(--type));
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ticket .foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+}
+
+:is(.ticket, .about-card) .avatar {
+  --scale: 1;
+  margin: 0;
+}
+
+.ticket .who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticket .lines {
+  gap: 5px;
+  font-size: inherit;
+}
+
+/* How a card is doing: a dot, and a few words. */
+.mood {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+  font-size: calc(12.5px * var(--type));
+}
+
+.mood::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+  content: "";
+}
+
+.mood.busy::before {
+  background: var(--busy);
+  animation: work 1s steps(6) infinite alternate;
+}
+
+.mood.warn {
+  color: var(--warn);
+}
+
+.mood.good {
+  color: var(--good);
+}
+
+.mood.bad {
+  color: var(--bad);
+}
+
+.mood:is(.warn, .good, .bad)::before {
+  background: currentColor;
+}
+
+/* What the user has in their hand is above the others. */
+.queued .ticket {
+  cursor: grab;
+}
+
+.dragging,
+.dragging .ticket {
+  cursor: grabbing;
+}
+
+.dragged {
+  position: relative;
+  z-index: 1;
+}
+
+.dragged .ticket {
+  background: var(--raised);
+  box-shadow: 0 8px 28px var(--shadow);
+}
+
+.keys #board :focus {
+  outline-offset: -2px;
+}
+
+/* Everything about a card. */
+.about-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--dim);
+}
+
+.about-card [data-icon] {
+  --icon: 15;
+  margin-left: 8px;
+}
+
+.about-card code {
+  overflow-wrap: anywhere;
+}
+
+:is(#card-dialog, #plan-dialog) h2 {
+  padding-right: 8px;
+  overflow-wrap: anywhere;
+}
+
+#card-dialog .card-text {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.state-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--back);
+}
+
+.state-box b,
+.result {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: calc(14px * var(--type));
+}
+
+:is(.state-box, .result) [data-icon] {
+  --icon: 18;
+  color: var(--soft);
+}
+
+:is(.state-box.warn b, .result.warn),
+:is(.state-box.warn, .result.warn) [data-icon] {
+  color: var(--warn);
+}
+
+:is(.state-box.bad b, .result.bad),
+:is(.state-box.bad, .result.bad) [data-icon] {
+  color: var(--bad);
+}
+
+:is(.state-box.good b, .result.good),
+:is(.state-box.good, .result.good) [data-icon] {
+  color: var(--good);
+}
+
+.state-box p {
+  margin-top: 4px;
+}
+
+.state-box pre {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  white-space: pre-wrap;
+}
+
+.state-box ul {
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.state-box li + li {
+  margin-top: 4px;
+}
+
+#card-dialog h3 {
+  margin: 18px 0 6px;
+}
+
+#card-dialog .result {
+  margin: 0;
+}
+
+.commands-of {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.output {
+  margin-top: 8px;
+}
+
+.output summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  list-style: none;
+  cursor: pointer;
+}
+
+.output summary::-webkit-details-marker {
+  display: none;
+}
+
+.output summary [data-icon] {
+  --icon: 16;
+}
+
+[open] > summary [data-icon="right"] {
+  rotate: 90deg;
+}
+
+.output pre {
+  max-height: 220px;
+  margin-top: 6px;
+  overflow: auto;
+}
+
+.files-of ul {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.files-of + .quiet {
+  margin-top: 12px;
+}
+
+#card-dialog .setting {
+  margin-top: 8px;
+}
+
+/* What the boss proposes. */
+.proposals {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.proposals li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--back);
+}
+
+.proposals [role="switch"] {
+  margin-top: 4px;
+}
+
+.proposals li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.proposals .off > div {
+  opacity: 0.5;
+}
+
+#plan-dialog .proposals :is(input:not([type]), textarea) {
+  width: 100%;
+  padding: 3px 6px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: none;
+}
+
+/* Below the letters of the fields. */
+.proposals .quiet {
+  margin: 0;
+  padding-inline: 7px;
+}
+
+#plan-dialog .proposals input:not([type]) {
+  font-weight: 600;
+}
+
+#plan-dialog .proposals textarea {
+  color: var(--soft);
+  font-size: calc(13.5px * var(--type));
+}
+
+#plan-dialog .proposals :is(input:not([type]), textarea):is(:hover, :focus) {
+  background: var(--over);
+}
+
+#plan-dialog .field {
+  margin-top: 14px;
+}
+
+/* A team that is not there yet, see recruit.ts. */
+.recruits {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.recruits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 10px 12px 14px;
+  border-radius: 16px;
+  background: var(--back);
+}
+
+.recruits li > div:not(.actions),
+.recruits form {
+  flex: 1;
+  min-width: 0;
+}
+
+.recruits b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.recruits .detail {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.recruits p {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--type));
+  overflow-wrap: anywhere;
+}
+
+.recruits .remark {
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+.recruits .remark.warn {
+  color: var(--warn);
+}
+
+.recruits .actions {
+  display: flex;
+  flex: none;
+}
+
+/* They are the only way to change the proposal, so they are always there. */
+.recruits .remove {
+  opacity: 1;
+}
+
+.recruits .open {
+  padding: 14px;
+}
+
+.recruits :is(input, textarea, #bot-model, [role="combobox"]) {
+  background: var(--card);
+}
+
+.recruits .small {
+  margin-top: 12px;
+}
+
+#recruit-dialog .quiet {
+  margin-top: 6px;
+  font-size: calc(12.5px * var(--type));
+  overflow-wrap: anywhere;
+}
+
+#recruit-dialog .with-title {
+  margin-top: 14px;
+}
+
+#recruit-dialog .group {
+  background: var(--back);
+}
+
+#recruit-dialog .player {
+  padding-bottom: 12px;
+}
+
+#recruit-dialog .player .model {
+  margin-top: 4px;
+}
+
+#recruit-dialog [aria-busy="true"] {
+  opacity: 0.5;
+}
+
+#recruit-dialog .buttons p {
+  margin: 0;
+}
+
+.again {
+  display: flex;
+  gap: 8px;
+}
+
+.again input {
+  flex: 1;
+}
+
+#team-dialog .group {
+  margin-top: 16px;
+  background: var(--back);
+}
+
+/* The old words are there until the new ones come. */
+textarea[aria-busy="true"] {
+  color: var(--dim);
+}
+
+/* Middle: the conversation, as a card that lies on top of everything else. Its
+   edge is the only line around it, so no line ends in a corner. */
+
+main {
+  display: flex;
+  grid-area: main;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.folded main {
+  padding-right: 8px;
+}
+
+#chat {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 3px 16px var(--shadow);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* On top of everything, from the left panel to the edge of the window. */
+#bar {
+  grid-area: bar;
+  container: bar / inline-size;
+  padding: 0 12px 8px;
+}
+
+/* On Linux it is the title bar as well, see title-bar.ts. */
+.own-bar #bar {
+  padding-right: 122px;
+}
+
+[data-bar] {
+  user-select: none;
+}
+
+#window {
+  position: fixed;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 2px;
+}
+
+#window button {
+  --icon: 16;
+  width: 32px;
+  height: 32px;
+  color: var(--dim);
+}
+
+#window button:hover {
+  color: var(--text);
+}
+
+/* The two windows behind each other are bigger than the one. */
+#window :is([data-icon="maximize"], [data-icon="restore"]) {
+  --icon: 14;
+}
+
+#talk-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  max-width: 45%;
+  font-size: calc(15px * var(--type));
+}
+
+#talk-name .avatar {
+  --around: -4px;
+  --beside: 0px;
+}
+
+#talk-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header button:not(.square) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  background: var(--card);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+#folder {
+  min-width: 46px;
+}
+
+#folder svg {
+  flex: none;
+}
+
+#folder span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#no-git {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--warn);
+  font-size: calc(13px * var(--type));
+  white-space: nowrap;
+}
+
+/* What is special about the permissions of the folder, see access.ts. */
+#bar #access {
+  gap: 7px;
+  padding: 4px 12px;
+  background: none;
+  color: var(--warn);
+  font-size: calc(13px * var(--type));
+}
+
+#bar #access:hover {
+  background: var(--over);
+}
+
+/* Whose cards and changes the user sees, see whose.ts. */
+#whose {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The folder gets shorter first. */
+#whose .select {
+  flex: 0 1 auto;
+  min-width: 92px;
+}
+
+#whose [role="combobox"] {
+  border: 0;
+  max-width: 220px;
+}
+
+#whose [role="combobox"] svg:first-child {
+  flex: none;
+  color: var(--soft);
+}
+
+.segments {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--pill);
+  background: var(--card);
+}
+
+.segments button:not(.square) {
+  padding: 3px 12px;
+  background: none;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.segments button:hover {
+  color: var(--text);
+  filter: none;
+}
+
+.segments button[aria-checked="true"] {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+#fold {
+  margin-left: auto;
+}
+
+#folder svg {
+  color: var(--soft);
+}
+
+/* The tabs of the team. */
+#strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  margin: 0 14px 8px;
+}
+
+/* The arrow at the end leads to those that do not fit. */
+#chats {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  height: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+#chats::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: 190px;
+  border-radius: var(--pill);
+  color: var(--dim);
+}
+
+.tab:hover {
+  background: var(--over);
+  color: var(--text);
+}
+
+.tab.shown {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+.tab .open {
+  background: none;
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+}
+
+.tab.shown .open:not(:last-child) {
+  padding-right: 4px;
+}
+
+.tab .open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab .more {
+  margin-right: 4px;
+}
+
+#strip .square {
+  width: 28px;
+  height: 28px;
+}
+
+#strip > .square {
+  margin: 0 2px;
+}
+
+.keys #strip :focus {
+  outline-offset: -3px;
+}
+
+/* A dot for what happens there. */
+:is(.tab, .marks) i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+:is(.tab, .marks) i.waiting {
+  background: var(--warn);
+}
+
+:is(.tab, .marks) i.busy {
+  background: var(--busy);
+  animation: work 1s steps(6) infinite alternate;
+}
+
+@keyframes work {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.option :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.option small {
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+.option .marks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.option[aria-checked="true"] {
+  background: var(--chosen);
+}
+
+.options.commands {
+  max-width: none;
+}
+
+.commands .option {
+  justify-content: flex-start;
+}
+
+.commands b {
+  flex: none;
+  width: 104px;
+}
+
+.commands span {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.commands [aria-disabled] {
+  color: var(--dim);
+}
+
+.commands p {
+  padding: 7px 10px;
+}
+
+.option:disabled {
+  opacity: 0.55;
+}
+
+#talk {
+  /* That of the card, which does not cut anything off itself. */
+  border-radius: 17px 17px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 22px 26px;
+  overflow-y: auto;
+  scroll-padding-block: 32px;
+  overflow-wrap: anywhere;
+}
+
+/* What scrolls fades out at an edge as long as there is more of it, see shade.ts. It gets the
+   color of what is behind, so the corners of what lies next to it stay as they are. */
+.shade {
+  --behind: var(--panel);
+  --fade: 28px;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.shade::before,
+.shade::after {
+  content: "";
+  position: absolute;
+  /* The scrollbar stays as it is. */
+  inset: 0 10px auto 0;
+  z-index: 1;
+  height: var(--fade);
+  background: linear-gradient(var(--behind), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+.shade::after {
+  inset-block: auto 0;
+  rotate: 180deg;
+}
+
+.more-above::before,
+.more-below::after {
+  opacity: 1;
+}
+
+#chat > .shade {
+  flex: 1;
+  border-radius: 17px 17px 0 0;
+}
+
+#chat > .shade::before {
+  border-top-left-radius: inherit;
+}
+
+#composer > .shade {
+  --behind: var(--card);
+  --fade: 20px;
+  grid-column: 1 / 4;
+}
+
+#settings > .shade {
+  --behind: var(--back);
+}
+
+/* Not over the ring for the keyboard. */
+.keys .shade:has(> #talk:focus)::before {
+  top: 3px;
+}
+
+.keys .shade:has(> #talk:focus)::after {
+  bottom: 3px;
+}
+
+#items,
+#extra {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+#items:empty,
+#extra:empty {
+  display: none;
+}
+
+.empty #extra {
+  width: 100%;
+  max-width: 500px;
+  margin: auto;
+}
+
+/* Big titles. Not for the changes of a file, because that title is a path. */
+.ask,
+dialog:not(#diff) h2 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.ask {
+  font-size: calc(28px * var(--type));
+}
+
+.ask-more {
+  margin: -12px 0 4px;
+  color: var(--dim);
+}
+
+.note {
+  align-self: flex-end;
+  max-width: min(85%, 460px);
+  padding: 9px 16px;
+  border-radius: var(--round);
+  background: var(--card);
+  white-space: pre-wrap;
+}
+
+.speaker {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 2px 10px;
+}
+
+.speaker > .avatar {
+  grid-row: 1 / 3;
+}
+
+.speaker > b {
+  font-size: calc(13px * var(--type));
+}
+
+.avatar {
+  --around: 4px;
+  --beside: 4px;
+  margin: var(--around) var(--beside);
+}
+
+/* Takes as much room as a still one. What it has for jumping sticks out, see figure.ts. */
+.avatar.live {
+  --side: 20;
+  /* How many more pixels it has in a row, and how many of them are above the still one. */
+  --spare: 4;
+  --above: 0;
+  --dot: calc(var(--size) / var(--side));
+  margin: calc(var(--around) - var(--above) * var(--dot)) calc(var(--beside) - var(--spare) / 2 * var(--dot))
+    calc(var(--around) - (var(--spare) - var(--above)) * var(--dot));
+}
+
+.answer {
+  max-width: 640px;
+}
+
+.answer > * + * {
+  margin-top: 10px;
+}
+
+.answer :is(h2, h3) {
+  font-size: calc(16px * var(--type));
+}
+
+.answer :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.answer blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--dim);
+}
+
+.answer hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+code,
+pre {
+  font: calc(13px * var(--type)) / 1.55 "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+
+code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+pre {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  overflow-x: auto;
+}
+
+/* What lies on a card is as dark as what is below it. */
+:is(.card, dialog) pre {
+  background: var(--back);
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+.card {
+  padding: 16px 18px;
+  border-radius: var(--round);
+  background: var(--card);
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+  font-size: calc(15px * var(--type));
+}
+
+.card p {
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+}
+
+.card .target {
+  max-height: 220px;
+  margin-bottom: 6px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.card.answered {
+  color: var(--soft);
+}
+
+/* What the team does about one message. */
+.tasks {
+  padding-bottom: 6px;
+}
+
+.tasks h2 {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.tasks h2 .count {
+  flex: none;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+}
+
+.tasks details + details {
+  border-top: 1px solid var(--hair);
+}
+
+.tasks summary {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border-radius: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.tasks summary::-webkit-details-marker {
+  display: none;
+}
+
+.tasks summary:hover {
+  background: var(--over);
+}
+
+.tasks .avatar {
+  --around: 0px;
+  --beside: 0px;
+}
+
+.tasks b,
+.tasks .line {
+  display: block;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks .line {
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  white-space: nowrap;
+}
+
+.state.reported {
+  color: var(--good);
+}
+
+.state:is(.missing, .waiting) {
+  color: var(--warn);
+}
+
+.arrow {
+  color: var(--dim);
+  transition: rotate 120ms ease-out;
+}
+
+[open] > summary .arrow {
+  rotate: 90deg;
+}
+
+.about-task {
+  padding: 2px 0 14px 42px;
+}
+
+.about-task h3 {
+  margin-bottom: 4px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  font-weight: 600;
+}
+
+.about-task * + h3 {
+  margin-top: 14px;
+}
+
+.about-task .answer + .answer {
+  margin-top: 10px;
+}
+
+.card .help {
+  margin-top: 10px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.warning h2 {
+  color: var(--warn);
+}
+
+.warning .target {
+  margin-top: 10px;
+}
+
+.warning p {
+  color: var(--soft);
+}
+
+.detail {
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+
+.quiet {
+  color: var(--dim);
+  font-size: calc(14px * var(--type));
+}
+
+/* Another team is working. */
+#elsewhere {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 36px, var(--column) + 16px);
+  margin: 0 auto 10px;
+  padding: 8px 14px;
+  background: var(--card);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+#elsewhere.waiting {
+  color: var(--warn);
+}
+
+#writer {
+  flex: none;
+  /* As wide as the conversation above it, and a bit more, because of its padding. */
+  width: min(100% - 32px, var(--column) + 20px);
+  margin: 0 auto 16px;
+  border-radius: var(--window);
+  background: var(--card);
+}
+
+/* The field has no edge of its own. */
+.keys #writer:has(#message:focus) {
+  outline: 2px solid var(--focus);
+}
+
+#composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 10px 18px;
+}
+
+#message {
+  min-width: 0;
+  max-height: 187px;
+  /* The line that the user writes in stays clear of the shades. Must match `CLEAR` in shade.ts. */
+  scroll-padding-block: 22px;
+  /* Longer texts go on until the edge of the card. */
+  padding: 15px 0 8px;
+  border: 0;
+  resize: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.keys #message:focus {
+  outline: 0;
+}
+
+#message::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+:is(#send, #stop) {
+  grid-column: 3;
+  --light: var(--accent);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--pill);
+}
+
+:is(#send, #stop):not(:disabled) {
+  background: var(--light);
+  color: var(--ink);
+}
+
+:is(#send, #stop):not(:disabled):is(:hover, :focus-visible) {
+  --light: var(--pressed);
+}
+
+#stop svg {
+  --icon: 16;
+}
+
+#send:disabled {
+  background: var(--raised);
+  color: var(--dim);
+}
+
+#attach {
+  --icon: 17;
+  width: 32px;
+  height: 32px;
+  margin-left: -9px;
+  background: none;
+  color: var(--dim);
+}
+
+#attach:hover {
+  background: var(--over);
+  color: var(--text);
+}
+
+/* The files that go with the message, see attachments.ts. */
+#files {
+  grid-column: 1 / 4;
+  min-width: 0;
+  padding-top: 12px;
+  margin-inline: -8px 0;
+}
+
+#files ul,
+.attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+#files li,
+.attached li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#files ul {
+  max-height: min(128px, 14vh);
+  overflow-y: auto;
+}
+
+#files p {
+  padding: 6px 8px 0;
+  font-size: calc(13px * var(--type));
+}
+
+#files p:empty {
+  display: none;
+}
+
+#files .problem {
+  color: var(--warn);
+}
+
+.attachment {
+  display: flex;
+  align-items: center;
+  max-width: 280px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+#files .attachment {
+  padding-right: 6px;
+}
+
+/* Must match `SIDE` in thumbnail.ts. */
+.thumbnail {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.thumbnail.drawn {
+  width: 34px;
+  height: 34px;
+  margin-left: -5px;
+  border-radius: 9px;
+  /* For drawings that are only black or white. */
+  background: var(--free);
+  overflow: hidden;
+}
+
+.thumbnail canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+
+/* Leads to the preview. */
+.about-file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 5px 11px;
+  border-radius: inherit;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.about-file:hover {
+  background: var(--over);
+}
+
+.about-file svg {
+  flex: none;
+  color: var(--soft);
+}
+
+.about-file > span {
+  min-width: 0;
+}
+
+.about-file :is(b, small) {
+  display: block;
+  overflow: hidden;
+  font-size: calc(13px * var(--type));
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about-file b {
+  font-weight: 400;
+}
+
+.about-file small {
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+}
+
+/* What stands in the way has to be read, whatever its length. */
+.attachment:is(.no, .unknown, .asking) small {
+  white-space: normal;
+}
+
+.attachment.no small {
+  color: var(--bad);
+}
+
+.attachment.unknown small {
+  color: var(--warn);
+}
+
+.attachment .square {
+  --icon: 14;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: none;
+  color: var(--dim);
+}
+
+.attachment .square:hover {
+  color: var(--text);
+}
+
+.attached {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+button.danger {
+  background: var(--bad);
+  color: var(--ink);
+}
+
+button.link {
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+}
+
+#confirm-claude ul,
+#confirm-unasked ul {
+  margin: 8px 0;
+  padding-left: 20px;
+  color: var(--text);
+  font-size: calc(14px * var(--type));
+}
+
+dialog {
+  width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 22px 24px;
+  border: 1px solid var(--hair);
+  border-radius: var(--window);
+  background: var(--card);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: var(--shadow);
+}
+
+dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+  font-size: calc(20px * var(--type));
+}
+
+dialog p {
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+}
+
+dialog p + p {
+  margin-top: 6px;
+}
+
+dialog h3 {
+  margin-top: 20px;
+  font-size: calc(15px * var(--type));
+}
+
+dialog .buttons {
+  margin-top: 18px;
+}
+
+/* The question before something gets lost, see closing.ts. */
+dialog .buttons.covered {
+  display: none;
+}
+
+.leaving p {
+  flex: 1 1 200px;
+  color: var(--text);
+}
+
+/* Always in sight, although the form or the list is higher than a small window. */
+form .buttons,
+#providers > .buttons {
+  position: sticky;
+  z-index: 1;
+  bottom: -22px;
+  margin-bottom: -22px;
+  padding: 12px 0 22px;
+  background: var(--card);
+}
+
+/* Inside a line, where a big button would be too much. */
+button.small {
+  padding: 4px 12px;
+  font-size: calc(13px * var(--type));
+}
+
+/* One setting: what it is, and the control on the right. */
+.setting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 46px;
+  padding: 8px 0;
+}
+
+/* As a whole, it leads to something. */
+button.setting {
+  width: 100%;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+button.setting:hover:not(:disabled) {
+  background: var(--over);
+  filter: none;
+}
+
+button.setting :is(b, small) {
+  display: block;
+}
+
+button.setting small {
+  margin-top: 1px;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+button.setting svg {
+  --icon: 17;
+  color: var(--dim);
+}
+
+.keys button.setting:focus {
+  outline-offset: -3px;
+}
+
+/* One of many, in a single line. */
+.setting.item {
+  gap: 10px;
+  padding-block: 4px;
+}
+
+.item > [data-icon] {
+  --icon: 18;
+  color: var(--soft);
+}
+
+.item > div:not(.actions) {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.item b {
+  flex: none;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item .detail {
+  flex: 0 1 auto;
+  min-width: 48px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item code {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.item code + .detail {
+  flex: none;
+  max-width: 40%;
+}
+
+.item.gone b {
+  color: var(--dim);
+}
+
+.item .actions {
+  gap: 6px;
+}
+
+/* The icon ends where the other lines end, and not the room around it. */
+.item > .square:last-child {
+  margin-right: -8px;
+}
+
+/* Their names have a picture in front of them. */
+.item > div:has(.provider) {
+  align-items: center;
+}
+
+.with-note > div:first-child {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-block: 4px;
+}
+
+.with-note p {
+  flex-basis: 100%;
+}
+
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--dim);
+}
+
+.sign [data-icon] {
+  --icon: 18;
+}
+
+.sign.good {
+  color: var(--good);
+}
+
+.sign.warn {
+  color: var(--warn);
+}
+
+/* What removes something is only there when it is needed, see rows.ts. */
+.remover {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+}
+
+.sure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  white-space: nowrap;
+}
+
+.item .remove {
+  opacity: 0;
+}
+
+.item:hover .remove,
+.keys .item:focus-within .remove,
+.touch .item .remove {
+  opacity: 1;
+}
+
+/* Those that are not as usual, see access.ts. */
+.access[data-access="unasked"] > button > span {
+  color: var(--bad);
+}
+
+.access:is([data-access="read_only"], [data-access="closed"]) > button > span {
+  color: var(--warn);
+}
+
+.needless {
+  display: none;
+}
+
+.remove:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--bad);
+}
+
+/* The color tells the name from the rest, so it does not have to be bold as well. */
+.setting :is(label, b) {
+  font-size: calc(14px * var(--type));
+  font-weight: 400;
+}
+
+.setting p {
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+.setting p b {
+  color: var(--soft);
+  font-size: inherit;
+}
+
+/* How much of something: a line that is full up to the knob, and the number. */
+.slider {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+}
+
+.slider output {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.setting, .controls) input[type="range"] {
+  --part: 50%;
+  width: 150px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--pill);
+  background: linear-gradient(to right, var(--accent) var(--part), var(--line) var(--part));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  appearance: none;
+}
+
+input[type="range"]:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Its value, and no box around it. */
+.setting [role="combobox"] {
+  gap: 6px;
+  margin-right: -7px;
+  padding: 5px 9px 5px 13px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+}
+
+.setting [role="combobox"] [data-icon] {
+  --icon: 15;
+}
+
+.setting [role="combobox"]:is(:hover, [aria-expanded="true"]) {
+  background: var(--chosen);
+  color: var(--text);
+  filter: none;
+}
+
+.setting :is(.select, button) {
+  flex: none;
+}
+
+.setting input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.setting .actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+#providers > p {
+  margin-bottom: 14px;
+}
+
+/* Somebody new also needs its name. */
+#providers > .buttons .end:not(.square) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The commands for the terminal are only for those who want them. */
+.with-note:has(.by-hand) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.setting.item .by-hand {
+  display: block;
+  flex: 1 0 100%;
+}
+
+/* These are what the user came for. */
+.item .actions .small {
+  background: var(--over);
+}
+
+.by-hand summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: 1px 0 3px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  list-style: none;
+  cursor: pointer;
+}
+
+.by-hand summary::-webkit-details-marker {
+  display: none;
+}
+
+.by-hand summary:hover {
+  color: var(--text);
+}
+
+.by-hand summary [data-icon] {
+  --icon: 14;
+}
+
+.by-hand .command {
+  margin: 4px 0 6px;
+}
+
+/* What the bots begin with. */
+#providers > .next {
+  margin-top: 14px;
+}
+
+/* The settings take the whole window: categories on the left, and cards with what
+   belongs together. */
+#settings[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 228px minmax(0, 1fr);
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--back);
+  overflow: hidden;
+}
+
+.own-bar #settings {
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+
+.own-bar #settings .side {
+  grid-row: span 2;
+}
+
+#settings .bar {
+  grid-column: 2;
+}
+
+html:not(.own-bar) #settings .bar {
+  display: none;
+}
+
+.own-bar #settings > .shade {
+  grid-column: 2;
+}
+
+.own-bar #settings .sheet {
+  padding-top: 2px;
+}
+
+#settings::backdrop {
+  background: none;
+}
+
+#settings .side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 12px 0;
+  border-right: 1px solid var(--hair);
+}
+
+#settings header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+#settings .back {
+  width: 32px;
+  height: 32px;
+}
+
+#settings h2 {
+  margin: 0;
+  line-height: 1.1;
+}
+
+#settings .search {
+  position: relative;
+  flex: none;
+  margin-top: 12px;
+}
+
+.search [data-icon] {
+  --icon: 15;
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  color: var(--dim);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+#settings-search {
+  width: 100%;
+  padding: 7px 14px 7px 36px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--card);
+  font-size: calc(13px * var(--type));
+}
+
+#settings-search:focus {
+  background: var(--raised);
+}
+
+/* The way back, the search and the profile stay in sight. */
+.categories {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 12px;
+}
+
+.categories > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.categories button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 13px;
+  background: none;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+/* The name of a part of the list. */
+.part {
+  flex: none;
+  padding: 14px 13px 4px;
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+}
+
+.part:first-child {
+  padding-top: 4px;
+}
+
+.categories [data-icon] {
+  --icon: 18;
+  color: var(--soft);
+}
+
+.categories button:hover {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+/* Inside, because the list cuts off what is next to it. */
+.keys .categories button:focus {
+  outline-offset: -2px;
+}
+
+.categories button[aria-selected="true"] {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+/* Its scrollbar is at the edge of the window, but no line gets longer than 680px. */
+#settings .sheet {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px max(26px, calc((100% - 680px) / 2)) 40px;
+  overflow-y: scroll;
+  scroll-padding-block: 32px;
+}
+
+#settings h3 {
+  margin: 0 0 18px;
+  font-size: calc(22px * var(--type));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* Several pages, while the user is searching. */
+#settings section:not([hidden]) ~ section {
+  margin-top: 26px;
+}
+
+.with-groups,
+.with-title {
+  display: grid;
+  /* Not wider because of a long path. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.with-groups {
+  gap: 24px;
+}
+
+/* What is hidden while the user is searching needs no room. */
+section > :not([hidden], h3) ~ :is(.with-title, .with-groups) {
+  margin-top: 24px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -8px -6px;
+}
+
+/* In one line with the texts in the card. */
+.with-title h4 {
+  margin-inline: 16px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 600;
+}
+
+#settings .with-title > .about {
+  margin: 0 16px;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+/* Lighter than what is below it, so it needs no edge. */
+.group {
+  border-radius: var(--round);
+  background: var(--raised);
+  /* For the light behind a whole line. */
+  overflow: clip;
+}
+
+#settings .group {
+  background: var(--card);
+}
+
+.group > * {
+  padding-inline: 16px 14px;
+}
+
+.group > :not([hidden]) ~ .setting::before {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 16px;
+  height: 1px;
+  background: var(--hair);
+  content: "";
+}
+
+.group > .problem {
+  margin: 0;
+  padding-block: 10px;
+  border-top: 1px solid var(--hair);
+}
+
+.setting > div:first-child {
+  min-width: 0;
+}
+
+.setting p {
+  margin-top: 1px;
+}
+
+/* The mark of an engine before its name. */
+.setting b:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.setting .value {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 60%;
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+  text-align: right;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.setting.stacked {
+  display: grid;
+  justify-content: stretch;
+  align-items: start;
+  gap: 4px;
+  padding-block: 12px;
+}
+
+.setting .tag {
+  margin: 0;
+  background: var(--chosen);
+}
+
+/* There are many of them. */
+.setting:has(kbd) {
+  min-height: 38px;
+  padding-block: 4px;
+}
+
+kbd {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--chosen);
+  color: var(--soft);
+  font: inherit;
+  font-size: calc(12.5px * var(--type));
+  text-align: center;
+}
+
+/* A profile: its picture or its shape. */
+.face {
+  --around: 0px;
+  --beside: 0px;
+}
+
+.face.big {
+  --side: 32;
+}
+
+.face.live.big {
+  --side: 40;
+  --spare: 8;
+}
+
+.face.photo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  image-rendering: auto;
+}
+
+.face.photo.big {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+}
+
+/* The bar on the left is all circles. */
+#rail .face.photo {
+  border-radius: 50%;
+}
+
+.setting.me {
+  justify-content: flex-start;
+  gap: 16px;
+  padding-block: 12px;
+}
+
+.me .actions {
+  align-self: end;
+  gap: 2px;
+}
+
+.setting.nameplate {
+  justify-content: flex-start;
+  gap: 16px;
+  padding-block: 12px;
+}
+
+.setting.independence {
+  display: grid;
+  gap: 6px;
+  padding-block: 12px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+/* The logo has 16 pixels in a row. This way they stay whole at 125, 150 and 175 % as well. */
+.nameplate img {
+  width: 64px;
+  height: 64px;
+}
+
+.setting.looks {
+  display: grid;
+  justify-content: stretch;
+  gap: 2px;
+}
+
+.me .field {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+#settings .me input {
+  margin: 0;
+  border-color: transparent;
+  cursor: text;
+}
+
+#settings .look {
+  margin: 0;
+}
+
+#settings .shape .choice:has(:checked) {
+  background: var(--chosen);
+}
+
+/* All colors in one line, if there is room. */
+#settings .choices.color {
+  grid-template-columns: repeat(auto-fit, 30px);
+  justify-content: start;
+  gap: 4px 6px;
+}
+
+.categories #settings-tab-profile {
+  min-height: 44px;
+  margin-block: 8px 12px;
+  padding-inline: 7px 14px;
+}
+
+#settings-tab-profile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The numbers of the user. */
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+  width: 100%;
+  margin: 2px 0;
+}
+
+.tiles dt {
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+.tiles dd {
+  margin: 0;
+  font-size: calc(17px * var(--type));
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.calendar {
+  --cell: 14px;
+  width: max-content;
+  margin-top: 6px;
+}
+
+.calendar .months {
+  display: grid;
+  grid-template-columns: repeat(26, var(--cell));
+  gap: 3px;
+  height: 18px;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.calendar .months span {
+  width: 0;
+}
+
+.calendar .cells {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+  gap: 3px;
+}
+
+/* One color, and the more messages, the stronger. */
+.calendar i,
+.legend i {
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.legend i {
+  width: 12px;
+  height: 12px;
+}
+
+i.level-1 {
+  background: color-mix(in srgb, var(--accent) 35%, var(--back));
+}
+
+i.level-2 {
+  background: color-mix(in srgb, var(--accent) 55%, var(--back));
+}
+
+i.level-3 {
+  background: color-mix(in srgb, var(--accent) 77%, var(--back));
+}
+
+i.level-4 {
+  background: var(--accent);
+}
+
+.calendar .unknown {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.calendar .later {
+  visibility: hidden;
+}
+
+/* The days themselves show where the keyboard is. */
+.keys .calendar .cells:focus {
+  outline: 0;
+}
+
+/* Around the day that the mouse or the keyboard is at. It fills the space between the days. */
+.calendar .frame {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: calc(var(--cell) + 6px);
+  height: calc(var(--cell) + 6px);
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 110ms ease-out, opacity 110ms ease-out;
+}
+
+.calendar .frame.shown {
+  opacity: 1;
+}
+
+.calendar .frame.still {
+  transition: opacity 110ms ease-out;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.legend i:first-of-type {
+  margin-left: 4px;
+}
+
+.legend i:last-of-type {
+  margin-right: 4px;
+}
+
+/* What new bots work with. The button is the whole line. */
+.player {
+  min-height: 46px;
+  padding-block: 8px;
+}
+
+.player .model {
+  margin: 0;
+}
+
+.player #bot-model {
+  gap: 6px;
+  padding: 5px 2px 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+}
+
+.player #bot-model:is(:hover, [aria-expanded="true"]) b {
+  color: var(--text);
+}
+
+.player #bot-model b {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.player :is(.privacy, .problem) {
+  margin: 0 0 2px;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+.player .problem {
+  color: var(--warn);
+}
+
+/* The text of a license. */
+#license[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 48px));
+  height: calc(100vh - 48px);
+}
+
+/* Below the buttons of the window, because these are wide enough to reach them. */
+.own-bar :is(#license, #diff) {
+  max-height: calc(100vh - 100px);
+}
+
+#license .sheet {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--back);
+  overflow-y: auto;
+}
+
+#license pre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(12px * var(--type));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* Only what is in sight is laid out. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 3600px;
+  user-select: text;
+}
+
+#profile-dialog form {
+  margin-top: 14px;
+}
+
+#profile-dialog .look {
+  margin-top: 16px;
+}
+
+/* What the user has to know before a download. */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  font-size: calc(14px * var(--type));
+}
+
+.facts dt {
+  color: var(--dim);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.facts code {
+  padding: 0;
+  background: none;
+}
+
+.facts + .quiet {
+  margin-top: 14px;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--back);
+}
+
+.command code {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.command button {
+  flex: none;
+  padding: 5px 11px;
+  font-size: calc(13px * var(--type));
+}
+
+/* How far a download is. */
+.progress {
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 99px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  width: var(--done, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* What the installer says, and for how long it has been running. */
+.going {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 1.5em;
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.going .said {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.going .time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nobody knows how long the rest takes. */
+.progress:not([aria-valuenow]) span {
+  width: 20%;
+  animation: wander 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes wander {
+  to {
+    margin-left: 80%;
+  }
+}
+
+.calm .progress:not([aria-valuenow]) span {
+  animation: none;
+}
+
+#approvals .group {
+  margin-top: 10px;
+}
+
+#approvals {
+  width: min(600px, calc(100vw - 48px));
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--back);
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--accent);
+}
+
+.choice input {
+  margin-top: 4px;
+}
+
+[type="radio"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--dim);
+  border-radius: 50%;
+  appearance: none;
+  cursor: inherit;
+}
+
+[type="radio"]:checked {
+  border: 5px solid var(--accent);
+}
+
+.choice b {
+  display: block;
+  color: var(--text);
+  font-size: calc(14px * var(--type));
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: calc(14px * var(--type));
+}
+
+dialog :is(input:not([type]), textarea) {
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--back);
+  color: inherit;
+  font: inherit;
+}
+
+
+dialog :is(input, textarea)::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+
+dialog :is(p, .field) + .field {
+  margin-top: 14px;
+}
+
+dialog .about {
+  margin: 8px 0 14px;
+}
+
+dialog textarea:not([type]) {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  border-radius: 16px;
+  resize: none;
+}
+
+.buttons {
+  align-items: center;
+}
+
+.buttons .end {
+  margin-left: auto;
+}
+
+/* Where to work. */
+.way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.folders {
+  display: grid;
+  align-content: start;
+  height: min(300px, 40vh);
+  padding: 5px;
+  border-radius: var(--round);
+  background: var(--back);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.folders .quiet {
+  padding: 7px 10px;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 6px 10px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.folder:is(:hover, :focus) {
+  background: var(--over);
+}
+
+.folder svg {
+  color: var(--soft);
+}
+
+.folder span {
+  overflow-wrap: anywhere;
+}
+
+.new-folder {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin-top: 12px;
+}
+
+/* Whether the user trusts a folder. Only the text scrolls, so that nobody has to
+   look for the buttons. */
+:is(#trust-dialog, #help)[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(500px, calc(100vw - 48px));
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  overflow: hidden;
+}
+
+:is(#trust-dialog, #help) .sheet {
+  padding: 22px 24px 4px;
+  overflow-y: auto;
+}
+
+:is(#trust-dialog, #help) .buttons {
+  flex: none;
+  margin: 0;
+  padding: 14px 24px 20px;
+}
+
+.keys-and-words {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 18px;
+  margin: 12px 0 14px;
+  font-size: calc(14px * var(--type));
+}
+
+.keys-and-words dt {
+  font-weight: 600;
+}
+
+.keys-and-words dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+#trust-dialog pre {
+  margin: 8px 0 12px;
+}
+
+#trust-dialog ul {
+  margin: 6px 0 14px;
+  padding-left: 20px;
+  color: var(--soft);
+  font-size: calc(14px * var(--type));
+}
+
+#trust-dialog .target {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#trust-dialog :is(h3 + p, .target + p) {
+  margin-top: 4px;
+}
+
+/* A bot: how it looks, and below that what it does. */
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) {
+  width: min(500px, calc(100vw - 48px));
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Only the sheet scrolls, and the buttons stay below it. */
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog)[open],
+:is(#bot-dialog, #skill-dialog) form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .sheet {
+  /* For what is placed absolutely in it, such as the radio buttons. */
+  position: relative;
+  min-height: 0;
+  /* The scrollbar always has its place, so everything is as wide as the buttons. */
+  padding: 20px 26px 16px 32px;
+  overflow-y: scroll;
+  scroll-padding-block: 16px;
+}
+
+/* Not in the round corner. */
+.sheet::-webkit-scrollbar-track {
+  margin-top: 14px;
+}
+
+/* The bot as it will look, big and moving. */
+.stage {
+  display: grid;
+  justify-items: center;
+}
+
+.stage canvas {
+  --side: 40;
+  --scale: 3;
+  /* The upper part is only for jumps. */
+  margin: -36px 0 0;
+}
+
+.look {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.choices:is(.color, .shape) {
+  gap: 4px 0;
+  margin: 0;
+}
+
+.choices.color {
+  grid-template-columns: repeat(9, 30px);
+  justify-content: space-evenly;
+}
+
+.choices.shape {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+/* The pictures say it, and the ring shows the choice. */
+:is(.color, .shape) .choice {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+}
+
+:is(.color, .shape) input {
+  position: absolute;
+  opacity: 0;
+}
+
+.keys :is(.color, .shape) .choice:has(:focus) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.color .choice {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.color .choice:has(:checked) {
+  border-color: var(--text);
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bot);
+}
+
+.shape .choice {
+  padding: 5px 0;
+}
+
+.shape .choice:hover {
+  background: var(--over);
+}
+
+.shape .choice:has(:checked) {
+  background: var(--chosen);
+}
+
+.shape .avatar {
+  --side: 32;
+  --scale: 1;
+  margin: 0;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) :is(p, .field, .pair) + .field {
+  margin-top: 12px;
+}
+
+/* The name of a field, and what can be done with it. */
+.with-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 28px;
+}
+
+.with-tools > p {
+  flex: 1 1 200px;
+}
+
+#bot-dialog .with-tools label {
+  font-weight: 600;
+}
+
+.writer {
+  display: flex;
+  gap: 2px;
+  margin-right: -10px;
+}
+
+.writer .small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px;
+  background: none;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.writer .small:hover:not(:disabled) {
+  background: var(--over);
+  color: var(--text);
+}
+
+.writer [data-icon] {
+  --icon: 16;
+}
+
+#bot-dialog .field .about {
+  margin: 0;
+}
+
+/* The boss has no other role, and then the name takes both places. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+#bot-dialog .pair .field {
+  margin: 0;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .buttons {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: 12px 32px;
+  border-top: 1px solid var(--hair);
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .buttons:has(.end[hidden]) {
+  justify-content: center;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .field > label {
+  font-weight: 600;
+}
+
+#bot-dialog :is(.about, .choices:not(.color, .shape)) {
+  margin: 8px 0 0;
+}
+
+#bot-dialog .about {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#bot-dialog .sheet > .choices + .field {
+  margin-top: 14px;
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .field .problem {
+  margin-top: 0;
+}
+
+/* Adding a skill, and everything to read before that, see skill-dialog.ts. */
+#skill-dialog {
+  width: min(680px, calc(100vw - 48px));
+}
+
+#skill-dialog .segments {
+  justify-self: start;
+  width: max-content;
+  margin: 14px 0 16px;
+  background: var(--back);
+}
+
+#skill-dialog .segments ~ .about {
+  margin-bottom: 0;
+}
+
+#skill-dialog .sheet:focus {
+  outline: none;
+}
+
+#skill-dialog .field .about {
+  margin: 0;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#skill-dialog form > .problem {
+  flex: none;
+  margin: 0;
+  padding: 0 32px 12px;
+}
+
+#skill-dialog .source {
+  max-height: none;
+  margin-top: 12px;
+  font: calc(13px * var(--type)) / 1.55 "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+
+#skill-dialog .choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#skill-dialog .choice small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+}
+
+.choice.off {
+  cursor: default;
+}
+
+.choice.off b {
+  color: var(--dim);
+}
+
+.choice .flaw {
+  display: block;
+  color: var(--warn);
+}
+
+.review + .review {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.review h3 {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+.bot-skills .choices {
+  /* Not wider because of a long description. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bot-skills .label {
+  font-weight: 600;
+}
+
+.bot-skills .one-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bot-skills .choice > span {
+  min-width: 0;
+}
+
+/* Which model a bot has, and the list of all of them, see models.ts. */
+.model {
+  margin-top: 14px;
+}
+
+#bot-dialog .quiet {
+  margin-top: 10px;
+  font-size: calc(13px * var(--type));
+}
+
+:is(#bot-dialog, #card-dialog, #plan-dialog, #recruit-dialog, #skill-dialog) .privacy {
+  margin-top: 10px;
+  font-size: calc(13px * var(--type));
+}
+
+#bot-model {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px 9px 14px;
+  border: 1px solid var(--line);
+  background: var(--back);
+}
+
+#bot-model[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+#bot-model > svg {
+  color: var(--dim);
+}
+
+.summary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summary b,
+.models .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary span:not(.letter) {
+  flex: none;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.models[popover] {
+  grid-template-columns: 52px minmax(0, 1fr);
+  max-width: none;
+  height: min(400px, calc(100vh - 16px));
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.models:popover-open {
+  display: grid;
+}
+
+.rail {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  padding: 9px 0;
+  border-right: 1px solid var(--hair);
+}
+
+.rail button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.rail button:hover {
+  background: var(--over);
+}
+
+.rail [aria-selected="true"] {
+  background: var(--chosen);
+}
+
+/* What cannot be chosen now. The texts about it stay readable. */
+.rail .unusable svg,
+.unusable :is(.provider svg, .provider b, .title b) {
+  opacity: 0.45;
+}
+
+.models .page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-width: 0;
+  min-height: 0;
+  padding: 11px 11px 0;
+}
+
+.models .page.unusable button {
+  align-self: flex-start;
+}
+
+.title p,
+.models .status {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.models .status:empty {
+  display: none;
+}
+
+.models .status {
+  padding: 2px 4px;
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 1px 9px;
+  border-radius: var(--pill);
+  background: var(--chosen);
+  color: var(--soft);
+  font-size: calc(12px * var(--type));
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.models .list {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -4px;
+  overflow-y: auto;
+}
+
+.list .option {
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 7px 8px;
+}
+
+/* A circle, like other choices. */
+.list .option::before {
+  box-sizing: border-box;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--dim);
+  border-radius: 50%;
+  content: "";
+}
+
+.list .option[aria-selected="true"] {
+  background: var(--chosen);
+}
+
+.list .option[aria-selected="true"]::before {
+  border: 5px solid var(--accent);
+}
+
+.list .option.active {
+  background-color: var(--chosen);
+}
+
+.list .option svg {
+  color: var(--text);
+}
+
+.models .tag {
+  flex: none;
+  margin-left: 0;
+}
+
+.models .title .tag {
+  margin-left: 8px;
+}
+
+.models .vendor {
+  flex: none;
+  max-width: 30%;
+  margin-left: auto;
+  color: var(--dim);
+  font-size: calc(12px * var(--type));
+  font-weight: 400;
+}
+
+/* For a model whose maker has no logo here. */
+.letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--soft);
+  font-size: calc(11px * var(--type));
+  font-weight: 600;
+}
+
+.list .active :is(.letter, .tag) {
+  background: var(--line);
+}
+
+.effort {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 -11px;
+  padding: 9px 11px;
+  border-top: 1px solid var(--hair);
+  font-size: calc(14px * var(--type));
+}
+
+.effort [role="combobox"] {
+  min-width: 150px;
+}
+
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* A list to choose from, see select.ts. */
+.select {
+  display: grid;
+  min-width: 0;
+}
+
+[role="combobox"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid var(--line);
+  background: var(--back);
+  font-weight: 400;
+}
+
+[role="combobox"] span,
+.option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[role="combobox"] svg {
+  color: var(--dim);
+}
+
+/* Lists, menus and hints. They are above everything, see popup.ts. */
+[popover] {
+  position: fixed;
+  inset: auto;
+  max-width: min(420px, calc(100vw - 16px));
+  margin: 0;
+  border: 1px solid var(--hair);
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 8px 28px var(--shadow);
+}
+
+.options {
+  max-width: min(420px, calc(100vw - 16px));
+  max-height: min(360px, calc(100vh - 16px));
+  padding: 6px;
+  border-radius: 20px;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: none;
+  font-size: calc(14px * var(--type));
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.option:is(.active, button:hover, button:focus) {
+  background: var(--chosen);
+}
+
+.option svg {
+  color: var(--accent);
+}
+
+/* A list that unfolds from its button, and folds again. Older webviews show and hide it
+   at once. */
+.drop {
+  z-index: 3;
+  opacity: 0;
+  scale: 0.96;
+  transform-origin: 24px 0;
+  transition:
+    opacity 150ms ease-out,
+    scale 190ms cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    display 190ms allow-discrete,
+    overlay 190ms allow-discrete;
+  pointer-events: none;
+}
+
+.drop:popover-open {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+
+@starting-style {
+  .drop:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.calm .drop {
+  transition: none;
+}
+
+/* The folders above the conversation, see known-folders.ts. */
+#folder-list {
+  width: min(400px, calc(100vw - 16px));
+  overflow: hidden;
+}
+
+#folder-list:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+#folder-list .seek {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  padding: 3px 14px 8px;
+  color: var(--dim);
+}
+
+#folder-list input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font-size: calc(14px * var(--type));
+}
+
+#folder-list > :is(.problem, .quiet) {
+  flex: none;
+  padding: 4px 14px 8px;
+  font-size: calc(13px * var(--type));
+}
+
+#folder-list > .problem {
+  color: var(--warn);
+}
+
+#folder-list > .problem:empty {
+  display: none;
+}
+
+#folder-options {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.recent {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 6px;
+  border-block: 1px solid var(--hair);
+  overflow-y: auto;
+}
+
+#folder-list .option {
+  flex: none;
+  justify-content: flex-start;
+  gap: 11px;
+}
+
+#folder-list .option svg:first-child {
+  flex: none;
+  color: var(--soft);
+}
+
+#folder-list .option > span {
+  flex: 1;
+  min-width: 0;
+}
+
+#folder-list .option b {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+#folder-list .option[aria-disabled] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+#folder-list .option > .access {
+  flex: none;
+}
+
+#folder-list .access > button {
+  gap: 4px;
+  margin-right: -8px;
+  padding: 3px 8px 3px 10px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#folder-list .access > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+/* What is usual only shows up where the user is. */
+#folder-list .option:not(.active) > .access[data-access="normal"] > button:not(:focus, [aria-expanded="true"]) {
+  opacity: 0;
+}
+
+#folder-list .other {
+  margin-top: 6px;
+}
+
+.hint {
+  max-width: 320px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: calc(13px * var(--type));
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  white-space: pre-line;
+}
+
+/* What happened on a day of the calendar. It goes with the frame there. */
+.day {
+  inset: 0 auto auto 0;
+  padding: 9px 14px 10px;
+  transition: translate 110ms ease-out;
+}
+
+.day.still {
+  transition: none;
+}
+
+.day b {
+  display: block;
+  font-weight: 600;
+}
+
+.day p,
+.day dt {
+  color: var(--soft);
+}
+
+.day dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.day dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.day .avatar {
+  --scale: 1;
+  margin: 0;
+}
+
+dialog .privacy {
+  margin-top: 12px;
+  color: var(--soft);
+}
+
+dialog :is(.problem, .about):empty {
+  display: none;
+}
+
+dialog .problem {
+  margin-top: 10px;
+  color: var(--warn);
+}
+
+/* Right: what the team does. */
+
+aside {
+  display: flex;
+  grid-area: side;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+#tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 12px 8px;
+}
+
+#tabs button {
+  padding: 5px 14px;
+  background: none;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  font-weight: 400;
+}
+
+#tabs button:hover {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+#tabs [aria-selected="true"] {
+  background: var(--chosen);
+  color: var(--text);
+}
+
+#tabs .count {
+  margin-left: 7px;
+  font-weight: 400;
+}
+
+#tabs .count:empty {
+  display: none;
+}
+
+aside section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 8px;
+}
+
+#page-changes {
+  overflow-y: auto;
+}
+
+#page-changes ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+#page-changes ul:empty {
+  display: none;
+}
+
+#page-changes p {
+  padding: 0 8px;
+  font-size: calc(13px * var(--type));
+}
+
+/* What a card has changed in all files together. */
+#page-changes .total {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+/* The project, part by part: the folder of the user, and the cards. See changed-cards.ts. */
+.project-part {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.project-part h3 {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-weight: 600;
+}
+
+.fold {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.fold:hover {
+  background: var(--over);
+  filter: none;
+}
+
+.fold svg {
+  justify-self: center;
+  color: var(--dim);
+}
+
+.fold[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+.fold .path b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fold-body:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 2px 0 10px 29px;
+}
+
+:is(.fold-body, .commit-body) .diff {
+  max-height: min(60vh, 560px);
+  margin: 4px 0 8px;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.file:hover {
+  background: var(--over);
+  filter: none;
+}
+
+.file svg {
+  justify-self: center;
+  color: var(--dim);
+}
+
+.file:has(.authors) {
+  grid-template-columns: 20px minmax(0, 1fr) minmax(0, auto) auto;
+}
+
+.authors {
+  overflow: hidden;
+  max-width: 220px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.others {
+  flex: none;
+  padding: 0 18px 10px;
+  font-size: calc(13px * var(--type));
+}
+
+.file .path > * {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file .path b {
+  font-weight: 600;
+}
+
+.file.removed .path b {
+  text-decoration: line-through;
+}
+
+.file .path span,
+.lines {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+.lines {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.lines .added {
+  color: var(--good);
+}
+
+.lines .removed {
+  color: var(--bad);
+}
+
+/* The history of the project, see commits.ts. What is above it stays there, because it can be
+   very long. */
+.changes-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+}
+
+.changes-bar .select {
+  min-width: 0;
+}
+
+.changes-bar [role="combobox"] {
+  max-width: 320px;
+}
+
+.history .changes-bar {
+  position: sticky;
+  z-index: 1;
+  top: -18px;
+  margin: -18px -20px 0;
+  padding: 18px 20px 8px;
+  background: var(--panel);
+}
+
+[data-view="changes"]:has(.history) #whose {
+  display: none;
+}
+
+#page-changes .repo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  color: var(--dim);
+}
+
+.repo > * {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.repo b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.repo svg {
+  --icon: 16;
+}
+
+.repo button {
+  margin: 0 -8px;
+  padding: 2px 8px;
+  background: none;
+  color: var(--soft);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.repo button > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.repo button:hover {
+  background: var(--over);
+  color: var(--text);
+  filter: none;
+}
+
+.commits {
+  /* Both come from commit-list.ts. */
+  --commit: 36px;
+  --graph: 24px;
+}
+
+.commit {
+  display: grid;
+  grid-template-columns: var(--graph) minmax(0, 1fr) minmax(0, max-content) 72px;
+  align-items: center;
+  gap: 0 10px;
+  width: 100%;
+  height: var(--commit);
+  padding: 0 10px 0 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--type));
+  font-weight: 400;
+  text-align: left;
+}
+
+.commit:is(:hover, [aria-expanded="true"]) {
+  background: var(--over);
+  filter: none;
+}
+
+.commit > .about {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.commit .title {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit:is(.merge, .edge) .title {
+  color: var(--dim);
+}
+
+.commit .who {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 7px;
+  max-width: 150px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  white-space: nowrap;
+}
+
+.commit .who .avatar {
+  --scale: 1;
+}
+
+.commit .when {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* A branch, where it is now. */
+.ref {
+  display: flex;
+  overflow: hidden;
+  flex: 0 2 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  max-width: 300px;
+  padding: 1px 9px 1px 7px;
+  border-radius: var(--pill);
+  background: var(--card);
+  color: var(--soft);
+  font-size: calc(12.5px * var(--type));
+  white-space: nowrap;
+}
+
+.ref.rest {
+  min-width: 0;
+}
+
+.ref > span:not(.mood) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ref svg {
+  --icon: 13;
+}
+
+/* These are never cut off, and neither is how a card is doing. */
+.ref:is(.current, .rest, :not(:has(> span:not(.mood)))) {
+  flex: none;
+}
+
+.ref.current {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.ref.remote {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--dim);
+}
+
+.graph {
+  overflow: hidden;
+}
+
+.graph path {
+  fill: none;
+  stroke: var(--free);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.graph path.main {
+  stroke: var(--soft);
+  stroke-width: 2;
+}
+
+.graph circle {
+  fill: var(--dim);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.commit.main .graph circle {
+  fill: var(--accent);
+}
+
+.commit:is(.edge, .draft) .graph circle {
+  fill: var(--panel);
+  stroke: var(--dim);
+  stroke-width: 1.6;
+}
+
+.commit.draft .graph circle {
+  stroke-dasharray: 2.4 2;
+}
+
+.commit-rest {
+  display: grid;
+  grid-template-columns: var(--graph) minmax(0, 1fr);
+  gap: 0 10px;
+}
+
+.commit-rest > .graph {
+  height: 100%;
+}
+
+.commit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px 0 14px;
+}
+
+.commit-body .trace {
+  color: var(--dim);
+}
+
+#page-changes .commit-body p {
+  overflow-wrap: anywhere;
+}
+
+#page-changes .commit-body .message {
+  color: var(--soft);
+  white-space: pre-wrap;
+}
+
+/* A file to look at, see preview.ts. */
+#preview {
+  width: min(860px, calc(100vw - 48px));
+}
+
+:is(#preview, #diff)[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#preview header {
+  justify-content: space-between;
+  padding: 0 0 14px;
+  border: 0;
+}
+
+#preview h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(15px * var(--type));
+}
+
+#preview header button {
+  flex: none;
+  background: var(--raised);
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.viewer > p {
+  padding: 0 2px;
+}
+
+.viewer > p:empty {
+  display: none;
+}
+
+:is(.viewer, .sides) > img,
+.media video {
+  min-height: 0;
+  max-width: 100%;
+  max-height: min(62vh, 640px);
+  margin: 0 auto;
+  border-radius: 14px;
+  object-fit: contain;
+}
+
+/* Shows where a picture is transparent. In the middle between black and white, because
+   drawings are often only one of them. */
+:is(.viewer, .sides) > img {
+  background: repeating-conic-gradient(var(--free) 0 25%, color-mix(in srgb, var(--free) 88%, black) 0 50%) 0 0 / 18px 18px;
+}
+
+/* It has no size of its own that would mean anything. */
+.sides > .vector {
+  box-sizing: border-box;
+  width: 100%;
+  height: min(54vh, 520px);
+  padding: 18px;
+}
+
+/* A picture that is written as text, and the text. */
+.sides {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.sides > .segments {
+  align-self: center;
+  background: var(--back);
+}
+
+.sides > .diff {
+  max-height: 54vh;
+}
+
+:is(.viewer, .sides) > pre {
+  max-height: 62vh;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--back);
+  font-size: calc(13px * var(--type));
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.preview-row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.preview-row button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The rest of the dialog is behind it. */
+.diff.viewer {
+  border-radius: 0;
+  background: none;
+}
+
+.media {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* Nothing is known about it yet. */
+.media.waiting {
+  position: relative;
+  overflow: hidden;
+}
+
+.media.waiting > :not(p) {
+  position: absolute;
+  visibility: hidden;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--pill);
+  background: var(--raised);
+}
+
+.controls .square {
+  flex: none;
+  background: none;
+}
+
+.controls input[type="range"] {
+  flex: 1;
+  width: 0;
+  min-width: 60px;
+}
+
+.time {
+  color: var(--soft);
+  font-size: calc(13px * var(--type));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.no-media {
+  display: grid;
+  gap: 10px;
+}
+
+#page-changes .look-around {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  align-self: start;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+#diff {
+  width: min(960px, calc(100vw - 48px));
+}
+
+#diff header {
+  justify-content: space-between;
+  padding: 0 0 14px;
+  border: 0;
+}
+
+.last-task {
+  display: grid;
+  gap: 5px;
+  padding: 0 8px;
+}
+
+.last-task span {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.undo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+#undo ul {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(14px * var(--type));
+}
+
+#undo .files {
+  display: grid;
+  gap: 7px;
+  max-height: 32vh;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--back);
+  overflow-y: auto;
+}
+
+#undo :is(.files b, .target, code) {
+  overflow-wrap: anywhere;
+}
+
+#undo .files b {
+  display: block;
+  font-weight: 600;
+}
+
+#undo .files span {
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#undo .target {
+  margin: 10px 0;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--back);
+  color: var(--text);
+}
+
+#undo .during {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--back);
+}
+
+#undo .during p {
+  display: flex;
+  gap: 10px;
+  color: var(--soft);
+}
+
+#undo .during p span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#undo .during svg {
+  color: var(--warn);
+  flex: none;
+  margin-top: 4px;
+}
+
+#undo .during code {
+  color: var(--text);
+  font-size: calc(13px * var(--type));
+}
+
+#undo .during ul {
+  max-height: 20vh;
+  margin: 6px 0 0;
+  overflow-y: auto;
+}
+
+#diff h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(15px * var(--type));
+}
+
+#diff h2 > span:first-of-type {
+  overflow-wrap: anywhere;
+}
+
+#diff header button {
+  flex: none;
+  background: var(--raised);
+}
+
+.diff {
+  min-height: 0;
+  border-radius: 14px;
+  background: var(--back);
+  overflow: auto;
+}
+
+.diff > p {
+  padding: 12px 14px;
+}
+
+.hunk {
+  width: max-content;
+  min-width: 100%;
+  padding: 6px 0;
+}
+
+.hunk + .hunk {
+  border-top: 1px solid var(--line);
+}
+
+.hunk > div {
+  display: grid;
+  grid-template-columns: 52px 22px 1fr;
+}
+
+.hunk > .added {
+  background: color-mix(in srgb, var(--good) 22%, var(--back));
+}
+
+.hunk > .removed {
+  background: color-mix(in srgb, var(--bad) 24%, var(--back));
+}
+
+.hunk code,
+.hunk span {
+  padding: 0;
+  background: none;
+  font: calc(13px * var(--type)) / 1.55 "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+}
+
+.hunk code {
+  min-height: 1.55em;
+  padding-right: 14px;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.hunk .number {
+  padding-right: 12px;
+  color: var(--dim);
+  text-align: right;
+  user-select: none;
+}
+
+.hunk .sign {
+  user-select: none;
+}
+
+#orders {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#orders b {
+  color: var(--text);
+}
+
+#steps {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#steps:empty,
+#steps:not(:empty) + #no-steps {
+  display: none;
+}
+
+#no-steps {
+  margin: 0 6px;
+  color: var(--dim);
+  font-size: calc(13px * var(--type));
+}
+
+#steps li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 0 10px;
+  line-height: 1.4;
+}
+
+#steps li > span:not(.mark) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#steps .mark {
+  justify-self: center;
+  margin-top: 1px;
+  color: var(--busy);
+}
+
+#steps small {
+  grid-column: 2;
+  color: var(--dim);
+  font-size: calc(12.5px * var(--type));
+}
+
+#steps .running > span:not(.mark) {
+  font-weight: 600;
+}
+
+#steps .done .mark {
+  color: var(--good);
+}
+
+#steps .failed .mark {
+  color: var(--bad);
+}
+
+#steps .stopped .mark {
+  color: var(--warn);
+}
+
+@media (max-height: 640px) {
+  .stage canvas {
+    --scale: 3;
+    margin: -36px 0 0;
+  }
+
+  .look {
+    gap: 6px;
+    margin: 6px 0 10px;
+  }
+}
+
+@media (max-height: 640px) {
+  /* So that all categories fit without scrolling. */
+  .categories button {
+    min-height: 28px;
+    padding-block: 2px;
+  }
+
+  .part {
+    padding-block: 8px 2px;
+  }
+
+  .categories #settings-tab-profile {
+    margin-block: 4px 8px;
+  }
+}
+
+/* The smallest window, and a quarter of a usual screen. */
+@media (max-height: 544px) {
+  /* So that a whole team fits without scrolling, also with the biggest texts. */
+  #list {
+    gap: 2px;
+  }
+
+  .tool {
+    height: 36px;
+  }
+
+  .bot .open {
+    padding-block: 2px;
+  }
+}
+
+@media (max-width: 1040px) {
+  :root {
+    --side-panel: 212px;
+  }
+
+  #bar {
+    gap: 8px;
+    padding-left: 14px;
+  }
+
+  #talk {
+    padding-inline: 14px;
+  }
+
+  #writer {
+    width: calc(100% - 16px);
+  }
+
+  #tabs {
+    padding-inline: 6px;
+  }
+}
+
+/* The icons say it, and a tooltip. */
+@container bar (max-width: 640px) {
+  #whose {
+    flex-shrink: 0.2;
+  }
+
+  .segments button:not(.square) {
+    padding-inline: 8px;
+  }
+}
+
+@container bar (max-width: 480px) {
+  #no-git span {
+    display: none;
+  }
+}
+
+.calm #left {
+  transition: none;
+}
+
+.calm .mood::before,
+.calm :is(.tab, .marks) i.busy {
+  animation: none;
+}
+
+.calm .shade::before,
+.calm .shade::after,
+.calm .calendar .frame,
+.calm .day,
+.calm .arrow,
+.calm [role="switch"],
+.calm [role="switch"]::before {
+  transition: none;
+}

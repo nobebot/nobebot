@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NobeBot</title>
+    <link rel="stylesheet" href="/src/panel/panel.css" />
+    <script type="module" src="/src/panel/main.ts"></script>
+  </head>
+  <body>
+    <h1 class="hidden">NobeBot</h1>
+    <nav id="rail">
+      <div id="views"></div>
+      <button id="open-settings" type="button"></button>
+      <button id="profile" type="button"></button>
+    </nav>
+    <nav id="left">
+      <div id="list">
+        <div id="teams" data-bar>
+          <label id="team-label" class="hidden" for="team-choice"></label>
+          <button id="add-team" class="square" type="button"></button>
+          <button id="change-team" class="square" type="button"></button>
+        </div>
+        <ul id="team"></ul>
+        <button id="add-bot" class="tool" type="button"></button>
+      </div>
+    </nav>
+    <header id="bar" data-bar>
+      <h2 id="talk-name"></h2>
+      <button id="folder" type="button"></button>
+      <span id="no-git" hidden></span>
+      <button id="access" type="button" hidden></button>
+      <div id="whose" hidden></div>
+      <button id="fold" class="square" type="button" aria-controls="side"></button>
+    </header>
+    <main>
+      <div id="strip">
+        <div id="chats" role="tablist"></div>
+        <button id="add-tab" class="square" type="button"></button>
+        <button id="all-tabs" class="square" type="button" aria-haspopup="menu" aria-expanded="false" hidden></button>
+      </div>
+      <div id="chat">
+        <div class="shade">
+          <div id="talk" tabindex="0">
+            <div id="items" role="log"></div>
+            <div id="extra"></div>
+          </div>
+        </div>
+        <button id="elsewhere" type="button" hidden></button>
+        <div class="hidden" role="status">
+          <span id="status"></span>
+          <span id="status-detail"></span>
+        </div>
+        <div id="writer">
+          <form id="composer">
+            <div id="files" hidden></div>
+            <div class="shade">
+              <textarea id="message" rows="1"></textarea>
+            </div>
+            <button id="attach" class="square" type="button"></button>
+            <button id="send" class="square" type="submit"></button>
+            <button id="stop" class="square" type="button" hidden></button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <section id="board" aria-labelledby="talk-name"></section>
+    <section id="skills" aria-labelledby="talk-name"></section>
+    <aside id="side">
+      <div id="tabs" role="tablist"></div>
+      <section id="page-steps" role="tabpanel">
+        <ol id="steps" tabindex="0"></ol>
+        <p id="no-steps"></p>
+        <p id="orders" hidden></p>
+      </section>
+      <section id="page-changes" role="tabpanel" hidden></section>
+    </aside>
+    <dialog id="settings" aria-labelledby="settings-title"></dialog>
+    <dialog id="profile-dialog" aria-labelledby="profile-dialog-title"></dialog>
+    <dialog id="license" aria-labelledby="license-title"></dialog>
+    <dialog id="approvals" aria-labelledby="approvals-title"></dialog>
+    <dialog id="team-dialog" aria-labelledby="team-title"></dialog>
+    <dialog id="recruit-dialog" aria-labelledby="recruit-title"></dialog>
+    <dialog id="tab-dialog" aria-labelledby="tab-title"></dialog>
+    <dialog id="trust-dialog" aria-labelledby="trust-title"></dialog>
+    <dialog id="folder-dialog" aria-labelledby="folder-title"></dialog>
+    <dialog id="bot-dialog" aria-labelledby="bot-title"></dialog>
+    <dialog id="skill-dialog" aria-labelledby="skill-title"></dialog>
+    <dialog id="providers" aria-labelledby="providers-title"></dialog>
+    <dialog id="install" aria-labelledby="install-title"></dialog>
+    <dialog id="confirm-claude" aria-labelledby="confirm-claude-title" aria-describedby="confirm-claude-body confirm-claude-risks"></dialog>
+    <dialog id="card-dialog" aria-labelledby="card-title"></dialog>
+    <dialog id="plan-dialog" aria-labelledby="plan-title"></dialog>
+    <dialog id="preview" aria-labelledby="preview-title"></dialog>
+    <dialog id="diff" aria-labelledby="diff-title"></dialog>
+    <dialog id="undo" aria-labelledby="undo-title"></dialog>
+    <dialog id="confirm-unasked" aria-labelledby="confirm-unasked-title"></dialog>
+    <dialog id="confirm-chat" aria-labelledby="confirm-chat-title"></dialog>
+    <dialog id="confirm-history" aria-labelledby="confirm-history-title"></dialog>
+    <dialog id="help" aria-labelledby="help-title"></dialog>
+    <dialog id="confirm-quit" aria-labelledby="confirm-quit-title"></dialog>
+  </body>
+</html>
