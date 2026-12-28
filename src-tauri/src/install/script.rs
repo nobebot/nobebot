@@ -4,7 +4,7 @@
 use std::{
     collections::VecDeque,
     env,
-    io::{self, Read},
+    io::Read,
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
@@ -348,7 +348,7 @@ fn stand_alone(command: &mut Command) {
         unsafe {
             command.pre_exec(|| {
                 if libc::setsid() == -1 {
-                    return Err(io::Error::last_os_error());
+                    return Err(std::io::Error::last_os_error());
                 }
                 Ok(())
             });
