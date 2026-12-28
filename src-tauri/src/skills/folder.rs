@@ -161,8 +161,17 @@ mod tests {
     fn refuses_big_files_before_it_reads_them() {
         let temp = TempDir::new();
         write(&temp.0, MAIN, &skill("a", ""));
-        let file = fs::File::create(temp.0.join("big")).unwrap();
-        file.set_len(1 << 40).unwrap();
+        let mut options = fs::File::options();
+        options.write(true).create_new(true);
+        // Nobody could read so much. On Windows, that would really take the room on the disk,
+        // so nobody else may open a smaller one.
+        let size = if cfg!(windows) { MAX_FILE + 1 } else { 1 << 40 };
+        #[cfg(windows)]
+        std::os::windows::fs::OpenOptionsExt::share_mode(&mut options, 0);
+        let big = temp.0.join("big");
+        let file = options.open(&big).unwrap();
+        file.set_len(size).unwrap();
+        assert!(!cfg!(windows) || fs::read(&big).is_err());
         assert_eq!(read(&temp.0).unwrap(), Err(Flaw::TooBig("big".into())));
     }
 }
