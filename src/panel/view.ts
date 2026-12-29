@@ -703,6 +703,7 @@ export type UpdateProblem =
   | "no_file"
   | "wrong_signature"
   | "cannot_write"
+  | "refused"
   | "failed";
 
 /** Why no terminal was opened for signing in. */

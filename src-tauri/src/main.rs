@@ -32,7 +32,7 @@ mod windows;
 
 use std::{io, sync::Mutex};
 
-use tauri::{App, AppHandle, Manager, RunEvent};
+use tauri::{App, Manager, RunEvent};
 
 use crate::{
     awake::Awake,
@@ -198,17 +198,12 @@ fn main() {
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 app.state::<panel::Panel>().save();
-                stop_all(app);
+                agent::process::stop_all();
+                install::stop_all();
+                // The process ends without dropping managed state.
+                app.state::<RunningReceiver>().0.lock().unwrap().take();
             }
         });
-}
-
-/// Before the app ends, after the teams were saved.
-fn stop_all(app: &AppHandle) {
-    agent::process::stop_all();
-    install::stop_all();
-    // The process ends without dropping managed state.
-    app.state::<RunningReceiver>().0.lock().unwrap().take();
 }
 
 struct RunningReceiver(Mutex<Option<Receiver>>);

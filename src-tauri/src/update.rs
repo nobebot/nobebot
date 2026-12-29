@@ -55,6 +55,8 @@ pub enum Problem {
     WrongSignature,
     /// No room, or no permission to write there.
     CannotWrite,
+    /// Windows has not started the installer, for example because of Smart App Control.
+    Refused,
     Failed,
 }
 
@@ -179,14 +181,12 @@ fn is_due(last: Option<SystemTime>, now: SystemTime) -> bool {
 
 /// Asks GitHub, and tells the panel about it.
 async fn look(app: &AppHandle) -> Result<Option<NewVersion>, Problem> {
-    let ending = app.clone();
+    // On Windows, the app ends as soon as the installer has started. This comes just before
+    // that, and Windows may still refuse to start it. So it only ends the programs that rest
+    // and start again when they are needed, and leaves the windows alone.
     let builder = app
         .updater_builder()
-        // On Windows, the installer does not wait for the app to end as usual.
-        .on_before_exit(move || {
-            crate::stop_all(&ending);
-            ending.cleanup_before_exit();
-        });
+        .on_before_exit(crate::agent::process::stop_all);
     let found = check(builder, true).await?;
     let news = found.as_ref().map(NewVersion::of);
     *app.state::<Updates>().found.lock().unwrap() = found;
@@ -282,7 +282,13 @@ pub async fn install_update(app: AppHandle) -> Result<(), Problem> {
             .while_resting(|| update.install(bytes))
     });
     let result = result.await.map_err(|_| Problem::Failed)?;
-    result.ok_or(Problem::Busy)??;
+    match result.ok_or(Problem::Busy)? {
+        Err(Error::Io(error)) if cfg!(windows) => {
+            eprintln!("could not start the installer: {error}");
+            return Err(Problem::Refused);
+        }
+        result => result?,
+    }
     // Windows does not get here, because the installer starts the new version.
     app.request_restart();
     Ok(())

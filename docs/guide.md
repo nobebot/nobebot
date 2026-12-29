@@ -731,7 +731,8 @@ changed. The same is in the settings, under **About**, with a button to check no
   nothing to undo any more.
 - The AppImage replaces its own file, so the folder has to be yours. The file keeps its name, also if
   that has the old version in it.
-- On Windows, the installer runs and shows how far it is.
+- On Windows, the installer runs and shows how far it is. If Windows blocks it, NobeBot says so, and
+  the old version still works.
 - A copy from a `.deb` package belongs to the package manager, so NobeBot only leads you to the page
   with the new package. Install it like the first one. A copy that you have built yourself never looks
   on its own.
