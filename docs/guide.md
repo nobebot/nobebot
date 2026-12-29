@@ -2,8 +2,8 @@
 
 Everything that NobeBot does, in detail. For a short overview, see the [README](../README.md).
 
-NobeBot is only tested on Linux. What is said here about Windows and macOS is how it is
-built to work there, and nobody has confirmed it yet.
+NobeBot is mostly tested on Linux, and the version for Windows is a beta. What is said here about
+macOS is how it is built to work there, and nobody has confirmed it yet.
 
 ## Connecting OpenCode
 
@@ -403,7 +403,8 @@ saved at once. There is a search for all settings, and three groups of them:
 - **Notifications** of the system, when a bot asks, waits for permission, has finished or
   has failed, and a short sound with them. They only come while you are not looking at the
   panel. They name the bot and the folder, but nothing of what was said.
-- **About:** the version, for reports about a problem, the licenses, and this repository.
+- **About:** the version, for reports about a problem, [updates](#updates), the licenses, and this
+  repository.
 
 - **Your profile,** below the others: see the next section.
 
@@ -715,6 +716,31 @@ You can turn the dock off in the settings. Closing the panel then quits NobeBot,
 there would be nothing left to click on. On Wayland, the desktop decides where the dock is,
 so it cannot remember its place there.
 
+## Updates
+
+NobeBot looks for a new version of itself after its start and once a day. If there is one, a button
+with an arrow appears in the bar on the left, above the one for the settings. It shows what has
+changed. The same is in the settings, under **About**, with a button to check now.
+
+- Nothing is downloaded before you click **Download and install**. You can cancel the download, and
+  an interrupted one changes nothing.
+- It never happens while a bot or a test of the [board](#the-board) works. If one begins during the
+  download, the download ends, and you can try again later.
+- NobeBot checks the signature of the file, puts it in the place of the old one, and starts again.
+  Conversations, teams, boards and settings stay. As after every restart, there is
+  nothing to undo any more.
+- The AppImage replaces its own file, so the folder has to be yours. The file keeps its name, also if
+  that has the old version in it.
+- On Windows, the installer runs and shows how far it is. If Windows blocks it, NobeBot says so, and
+  the old version still works.
+- A copy from a `.deb` package belongs to the package manager, so NobeBot only leads you to the page
+  with the new package. Install it like the first one. A copy that you have built yourself never looks
+  on its own.
+- The switch **Look for new versions** in **About** turns the checks off for all profiles. The button
+  still works then.
+
+What this sends is under [Privacy](#privacy).
+
 ## Quitting
 
 Press Ctrl+Q in the panel, or right-click the dock and choose **Quit**. Closing the
@@ -750,8 +776,15 @@ trust, the commands that you always allow, your [skills](#skills), the [boards](
 their cards, how the dock looks, and where it is. The last steps in the cards of the dock
 are only kept while NobeBot runs.
 
-NobeBot itself uses the internet only when you install or update a provider, and when you add or
+NobeBot itself uses the internet when you install or update a provider, and when you add or
 update a [skill](#skills) from GitHub. It then downloads the program from its publisher, or the
 public repository from GitHub, and sends nothing about you or your projects.
+
+The only connection that it makes on its own looks for [a new version](#updates), after the start and
+once a day. It gets `latest.json` from the releases of NobeBot on GitHub, over an encrypted
+connection. The request has no ID, and names neither your version nor your system, only the library
+that sends it, `tauri-plugin-updater`. GitHub sees your IP address, and its
+[privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+says what happens with it. A switch in the settings, under **About**, turns this off.
 
 The panel may read the clipboard. It does so only when you paste.

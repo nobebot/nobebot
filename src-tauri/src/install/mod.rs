@@ -42,6 +42,18 @@ pub struct Installer {
     cancelled: Mutex<Option<Arc<AtomicBool>>>,
 }
 
+/// Whoever has it may install something.
+pub struct Claim<'a> {
+    installer: &'a Installer,
+    cancelled: Arc<AtomicBool>,
+}
+
+impl Drop for Claim<'_> {
+    fn drop(&mut self) {
+        *self.installer.cancelled.lock().unwrap() = None;
+    }
+}
+
 /// Whether an engine can be used. Must match src/panel/view.ts.
 #[derive(Serialize)]
 pub struct ProviderView {
@@ -71,6 +83,20 @@ impl Installer {
     pub fn is_busy(&self) -> bool {
         self.cancelled.lock().unwrap().is_some()
     }
+
+    /// `None` if something is being installed already.
+    pub fn claim(&self) -> Option<Claim<'_>> {
+        let mut running = self.cancelled.lock().unwrap();
+        if running.is_some() {
+            return None;
+        }
+        let cancelled = Arc::<AtomicBool>::default();
+        *running = Some(cancelled.clone());
+        Some(Claim {
+            installer: self,
+            cancelled,
+        })
+    }
 }
 
 /// Installs the program as its publisher says, or updates it to the tested version. The page
@@ -82,16 +108,12 @@ pub fn install_provider(
     panel: State<'_, Panel>,
     app: AppHandle,
 ) -> Result<(), Failure> {
-    let cancelled = Arc::new(AtomicBool::new(false));
-    {
-        let mut running = installer.cancelled.lock().unwrap();
-        if running.is_some() || panel.is_busy() {
-            return Err(Problem::Busy.into());
-        }
-        *running = Some(cancelled.clone());
+    let claim = installer.claim().ok_or(Problem::Busy)?;
+    if panel.is_busy() {
+        return Err(Problem::Busy.into());
     }
-    let result = install(engine, &cancelled, &app);
-    *installer.cancelled.lock().unwrap() = None;
+    let result = install(engine, &claim.cancelled, &app);
+    drop(claim);
     if result.is_ok() {
         // The bots go on with the new version.
         panel.restart_agents();

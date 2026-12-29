@@ -432,6 +432,7 @@ pub struct SettingsView {
     confirm_quit: bool,
     profile: ProfileView,
     was_welcomed: bool,
+    looks_for_updates: bool,
     version: String,
     /// The operating system and the processor, in the words of Rust.
     system: [&'static str; 2],
@@ -445,7 +446,10 @@ pub fn settings(
     profiles: State<'_, Profiles>,
     app: AppHandle,
 ) -> SettingsView {
-    let was_welcomed = profiles.get().was_welcomed;
+    let (was_welcomed, looks_for_updates) = {
+        let shared = profiles.get();
+        (shared.was_welcomed, shared.looks_for_updates)
+    };
     let values = settings.get();
     SettingsView {
         language: values.language,
@@ -468,6 +472,7 @@ pub fn settings(
         confirm_quit: values.confirm_quit,
         profile: profiles::current_view(&profiles),
         was_welcomed,
+        looks_for_updates,
         version: app.package_info().version.to_string(),
         system: [std::env::consts::OS, std::env::consts::ARCH],
         webview: tauri::webview_version().ok(),

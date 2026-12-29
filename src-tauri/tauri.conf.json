@@ -33,6 +33,13 @@
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' blob:; media-src blob: data:; frame-src 'none'; form-action 'none'; base-uri 'none'"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVCQjkwNzExNjA4MjkzOUQKUldTZGs0SmdFUWU1VzlpemZlQXptQy9ZVWxnblpCV0xoQmM4YnZ2Q2pJQ1Z2aS9abXd1RlpWS2QK",
+      "endpoints": ["https://github.com/nobebot/nobebot/releases/latest/download/latest.json"],
+      "requireSignedVersion": true
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

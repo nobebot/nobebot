@@ -7,8 +7,8 @@ you already use, works on your projects while you watch, answer and decide.
 
 <p align="center"><img src="docs/demo.gif" alt="A bot in NobeBot answers in the chat and changes two files. Then the team works on the cards of a board, and an accepted card moves to Done." width="800"></p>
 
-> **Status:** version 0.1, early development, tested only on Linux. There are no installers to
-> download yet, so you [build it yourself](#running-it). NobeBot is source-available and free for
+> **Status:** version 0.1, early development. [Download it](#installing) for Linux, or as a beta for
+> Windows. The version for macOS is on its way. NobeBot is source-available and free for
 > [noncommercial use](#license).
 
 NobeBot is an independent project. It is not affiliated with, endorsed by or reviewed by
@@ -34,20 +34,76 @@ provider.
 - **Skills** in the `SKILL.md` format, written by you or copied from a folder or from GitHub, for
   exactly the bots that you choose.
 - **Tabs, several teams and profiles,** in English and Polish.
+- **Signed updates,** which are only installed when you say so.
 
 The [guide](docs/guide.md) describes all of it in detail.
 
 ## Requirements
 
-- **Linux** with WebKitGTK 4.1. NobeBot was tried on x64. There is code for Windows and macOS, but
-  nobody has tried the app there yet, so do not count on it.
+- **Linux** on x64 with WebKitGTK 4.1. The packages are made on Ubuntu 24.04, so they may not start
+  on older systems.
+- **Windows** 10 or 11 on x64, as a beta: the tests pass there, but the app was hardly used yet.
+- **macOS** is in preparation. There is code for it, but no version to download.
 - **Git** 2.38 or newer, for the board, the history and the changes of a repository.
 - At least one of the [engines](#engines). NobeBot can install them for you.
-- For building: [Node.js](https://nodejs.org) (LTS), the current stable
+- Only for building it yourself: [Node.js](https://nodejs.org) (LTS), the current stable
   [Rust](https://rustup.rs), and the
   [system dependencies of Tauri](https://v2.tauri.app/start/prerequisites/).
 
-## Running it
+## Installing
+
+Get the file for your system from the
+[latest release](https://github.com/nobebot/nobebot/releases/latest):
+
+| System | File | Updates |
+| --- | --- | --- |
+| Linux | `.AppImage`: make it executable, and start it | [In the app](#updates) |
+| Debian and Ubuntu | `.deb`: `sudo apt install ./nobebot_*_amd64.deb` | The app shows a link |
+| Windows (beta) | `-setup.exe` | [In the app](#updates) |
+| macOS | In preparation | |
+
+### Checking the download
+
+`SHA256SUMS` in the release has the checksum of every file. Compare it before you start an
+installer. On Linux, in the folder with your downloads:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+On Windows, in PowerShell, compare the result with the line in `SHA256SUMS`. Capital letters do not
+matter:
+
+```powershell
+Get-FileHash .\NobeBot_0.1.0_x64-setup.exe -Algorithm SHA256
+```
+
+If they differ, do not open the file, and download it again. The same checksum means that you have
+the file from this release. It does not say anything else about the file.
+
+### Warnings on Windows
+
+The installer for Windows has no certificate for signing code yet, so Windows does not know who has
+made it.
+
+- **SmartScreen** may say that it has protected your PC, with an unknown publisher. That is expected
+  here, but it is also what you would see with a fake. So only go on if the file comes from the page
+  above and its checksum is right. **More info** then shows the button to run this one file.
+- **Smart App Control** in Windows 11 may block the installer or the app completely, and has no
+  exception for a single app. Then NobeBot does not work on this computer yet. Leave Smart App
+  Control on, and use NobeBot on another computer or wait for a version with a certificate.
+
+Do not switch off any protection of Windows for NobeBot.
+
+### Updates
+
+NobeBot looks for a new version after its start and once a day, and shows you what has changed. It
+downloads and installs one only when you click, and never while a bot works. Then it starts again,
+with your conversations, teams and settings. It only accepts files that were signed with the key of
+NobeBot. **About** in the settings has a button to check now, and a switch that turns the checks off.
+See [what they send](#privacy).
+
+## Building it yourself
 
 ```sh
 git clone https://github.com/nobebot/nobebot.git
@@ -96,8 +152,12 @@ NobeBot starts the official, unmodified programs. You sign in to them yourself, 
 - NobeBot never reads or stores the credentials of the engines.
 - Your messages, and whatever the bots read, go to the model of the engine. The terms and settings
   of its provider say what happens there.
-- NobeBot itself uses the internet only when you ask it to install or update an engine, or to get
-  a skill from GitHub.
+- NobeBot itself uses the internet for only two things:
+  - When you ask it to install or update an engine, or to get a skill from GitHub.
+  - To look for [a new version](#updates), after its start and once a day. It gets one file,
+    `latest.json`, from the releases of this repository on GitHub. The request has no ID, and says
+    neither your version nor anything about you or your projects. As with every connection, GitHub
+    sees your IP address. You can turn this off in the settings, under **About**.
 - Conversations, teams and settings are files that only your user can read. Recognizable keys and
   passwords are masked in the conversations. The engines keep records of their own.
 

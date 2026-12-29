@@ -128,6 +128,9 @@ pub struct Shared {
     /// The user has seen the window for the first start.
     #[serde(default = "yes")]
     pub was_welcomed: bool,
+    /// Whether the app asks GitHub for new versions of itself on its own.
+    #[serde(default = "yes")]
+    pub looks_for_updates: bool,
 }
 
 fn yes() -> bool {
@@ -479,6 +482,7 @@ fn look_around(dirs: Option<&Dirs>) -> io::Result<Shared> {
         off: before.off,
         on: before.on,
         was_welcomed: before.was_welcomed,
+        looks_for_updates: true,
     })
 }
 

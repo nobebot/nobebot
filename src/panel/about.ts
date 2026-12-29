@@ -5,6 +5,7 @@ import { icon } from "./icons";
 import { settings } from "./own";
 import { fact, group, link } from "./rows";
 import { text } from "./text";
+import { updateGroup } from "./update";
 
 const SYSTEMS: Partial<Record<string, string>> = { linux: "Linux", windows: "Windows", macos: "macOS" };
 /** The texts that come with the app, see src-tauri/src/about.rs. */
@@ -15,17 +16,17 @@ const dialog = find("license", HTMLDialogElement);
 
 /** What to say in a report about a problem, and whose work this is. */
 export function aboutPage(): HTMLElement[] {
-  const { version, system: [os, processor], webview } = settings;
+  const { system: [os, processor], webview } = settings;
   return [
     group(
       "",
       "",
       nameplate(),
-      fact(text.about.version, "", version),
       fact(text.about.system, "", `${SYSTEMS[os] ?? os} ${processor}`),
       ...(webview ? [fact("WebView", "", webview)] : []),
       link("open-repository", "GitHub", text.about.github, () => void invoke("open_repository"), "open"),
     ),
+    updateGroup(),
     group(text.about.independent, "", el("div", "setting independence", ...text.about.independence.map((part) => el("p", "", part)))),
     group(
       text.about.licenses,
