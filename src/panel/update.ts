@@ -18,6 +18,8 @@ let news: NewVersion | null = null;
 /** Shows in the settings what is known now. */
 let redraw = (): void => {};
 let isWorking = false;
+/** When it helps to do it by hand. Not after a wrong signature, because the file there is the same. */
+const BY_HAND: UpdateProblem[] = ["cannot_write", "no_file", "failed"];
 
 /** The app looks for new versions by itself, and the user decides what comes of it. */
 export async function setUpUpdates(): Promise<void> {
@@ -138,7 +140,7 @@ async function install(version: string): Promise<void> {
     if (error === "cancelled") return dialog.close();
     draw("warning", text.install.failed, [el("p", "", problemOf(error))], [
       button(text.install.retry, "primary", () => void install(version)),
-      downloads(),
+      ...(BY_HAND.includes(error as UpdateProblem) ? [downloads()] : []),
       button(text.approvals.close, "", () => dialog.close()),
     ]);
   }

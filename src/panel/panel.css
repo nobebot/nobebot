@@ -3710,12 +3710,16 @@ i.level-4 {
 
 #update .sheet {
   min-height: 4em;
-  margin-bottom: 14px;
+  margin-block: 8px 14px;
   padding: 12px 16px;
   border-radius: 14px;
   background: var(--back);
   overflow-y: auto;
   user-select: text;
+}
+
+#update .sheet > :first-child {
+  margin-top: 0;
 }
 
 #profile-dialog form {

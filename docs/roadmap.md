@@ -464,6 +464,33 @@ New programs come from the installers of their publishers, updates from our own 
 - These tests download the real programs. Give them folders of their own:
   `real_install` and `real_update_with_npm` in `src-tauri/src/install/work_tests.rs`.
 
+## How NobeBot updates itself
+
+With the [updater plugin of Tauri](https://v2.tauri.app/plugin/updater/), only from
+`src-tauri/src/update.rs`. The pages have no permission for the commands of the plugin.
+
+- **Where from:** `latest.json` of the latest release of nobebot/nobebot. GitHub leaves out drafts
+  and pre-releases there. `https_only` also holds for the server that GitHub leads to.
+- **What is trusted:** only the signature. `latest.json` itself is not signed, so somebody who could
+  change it could name an old file as a new version. `requireSignedVersion` prevents that, because
+  the signature contains the version. The list of changes is only shown as text.
+- **When:** after the start, and when a day has passed. A thread looks at the clock every hour,
+  because a sleeping computer does not count the hours. Without a connection, it tries again after
+  an hour. A build without an installer never looks on its own.
+- **Never while a bot works:** the download ends when somebody begins to work. Before the new file is
+  put in place, `Panel::while_resting` asks the teams themselves whether they rest. They then save
+  everything and wait, so nobody can begin in between. If the update fails, they just go on.
+- **Which copies:** the AppImage and the installer for Windows, by the mark that Tauri puts into the
+  program. The plugin could also install a `.deb`, but it would ask for the password of the
+  administrator, and the file belongs to the package manager. So there is only a link.
+- **Data:** it is in the folders of the user and not next to the program. The new version reads what
+  the old one has saved, so what is saved may only change in a way that this works.
+- **The key:** `sign` in `.github/workflows/release.yml` is the only job that gets it. It runs no
+  build and no install scripts, so the libraries that are built in never see the key. See
+  [releasing.md](releasing.md).
+- **Tests:** `src-tauri/src/update_tests.rs` makes a new key every time, and has a server that sends
+  the right file, wrong signatures, half a file or nothing.
+
 ## Who enforces the permissions
 
 Every bot can read, change files and run commands, or not. This comes from its
