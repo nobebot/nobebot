@@ -7,7 +7,9 @@ import { test } from "node:test";
 
 import { listFor, notesFor, readKey, SYSTEMS, versionOf } from "../scripts/release.ts";
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+// Git gives the files other line ends on Windows.
+const read = (path: string) =>
+  readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 
 /** Only for this test, in the format of the Tauri command line. */
 function temporaryKey() {
