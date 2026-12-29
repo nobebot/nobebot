@@ -14,7 +14,7 @@ on:
       platforms:
         description: Platforms to build
         type: choice
-        options: [windows and macos, windows, macos, macos on intel, linux, all]
+        options: [windows and macos, windows, macos, linux, all]
         default: windows and macos
 
 permissions:
@@ -77,20 +77,3 @@ jobs:
         with:
           bundles: app,dmg
           artifact: nobebot-macos-arm64
-
-  # Only by hand: a real check on macOS for when GitHub has no arm64 machine. It does not take
-  # the place of the job above, which builds what gets released.
-  macos-intel:
-    name: macOS x64
-    if: inputs.platforms == 'macos on intel'
-    runs-on: macos-15-intel
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: ./.github/actions/build-app
-        with:
-          bundles: app,dmg
-          artifact: nobebot-macos-x64
