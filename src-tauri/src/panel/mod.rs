@@ -119,6 +119,23 @@ impl Panel {
         self.desk().send(Input::RestartAgents);
     }
 
+    /// Does something during which nobody may work, such as replacing the app. Until it is
+    /// done, everything that the user wants has to wait. `None` if somebody works already.
+    /// If it succeeds, the teams end as well, and the app has to do the same.
+    pub fn while_resting<T, E>(&self, act: impl FnOnce() -> Result<T, E>) -> Option<Result<T, E>> {
+        let _no_switch = self.switching.lock().unwrap();
+        let (sender, answer) = mpsc::channel();
+        let (verdict, end) = mpsc::channel();
+        self.desk().send(Input::Rest(sender, end));
+        // Only the teams themselves know for sure whether they rest.
+        if !answer.recv().unwrap_or_default() {
+            return None;
+        }
+        let result = act();
+        let _ = verdict.send(result.is_ok());
+        Some(result)
+    }
+
     /// Everything has to be on the disk before the app ends.
     pub fn save(&self) {
         let (sender, done) = mpsc::channel();
@@ -318,6 +335,14 @@ fn run<W: World>(mut office: Office<W>, inputs: &Receiver<Input>, mut show: impl
                 drop(office);
                 let _ = answer.send(true);
                 return;
+            }
+            Ok(Input::Rest(answer, end)) if !office.is_busy() => {
+                // The app may end without asking again.
+                office.save();
+                let _ = answer.send(true);
+                if end.recv() == Ok(true) {
+                    return;
+                }
             }
             Ok(input) => {
                 office.handle(input);

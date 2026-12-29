@@ -24,6 +24,7 @@ mod stats;
 mod team;
 #[cfg(target_os = "linux")]
 mod title_bar;
+mod update;
 mod uuid;
 #[cfg(target_os = "linux")]
 mod window_icon;
@@ -31,7 +32,7 @@ mod windows;
 
 use std::{io, sync::Mutex};
 
-use tauri::{App, Manager, RunEvent};
+use tauri::{App, AppHandle, Manager, RunEvent};
 
 use crate::{
     awake::Awake,
@@ -63,6 +64,8 @@ fn main() {
                 .app_name("NobeBot")
                 .build(),
         )
+        // Its commands are in no capability, so only src/update.rs uses it.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state::CurrentState::default())
         .invoke_handler(tauri::generate_handler![
             menu::bot_menu,
@@ -182,6 +185,12 @@ fn main() {
             agent::claude::open_claude_rules,
             about::license,
             about::open_repository,
+            update::new_version,
+            update::check_for_update,
+            update::set_update_checks,
+            update::install_update,
+            update::cancel_update,
+            update::open_downloads,
         ])
         .setup(move |app| Ok(setup(app, play_demo, is_first_start)?))
         .build(context)
@@ -189,12 +198,17 @@ fn main() {
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 app.state::<panel::Panel>().save();
-                agent::process::stop_all();
-                install::stop_all();
-                // The process ends without dropping managed state.
-                app.state::<RunningReceiver>().0.lock().unwrap().take();
+                stop_all(app);
             }
         });
+}
+
+/// Before the app ends, after the teams were saved.
+fn stop_all(app: &AppHandle) {
+    agent::process::stop_all();
+    install::stop_all();
+    // The process ends without dropping managed state.
+    app.state::<RunningReceiver>().0.lock().unwrap().take();
 }
 
 struct RunningReceiver(Mutex<Option<Receiver>>);
@@ -216,6 +230,7 @@ fn setup(app: &App, play_demo: bool, is_first_start: bool) -> tauri::Result<()> 
     app.manage(Awake::new());
     windows::setup(app);
     panel::setup(app, director);
+    update::setup(app.handle());
 
     app.manage(BotMenu::new(&app.state::<Settings>()));
     dock::setup(app);

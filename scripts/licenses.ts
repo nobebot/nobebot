@@ -60,6 +60,7 @@ const TEXTS: Record<string, string> = {
   "objc2-exception-helper": APACHE,
   "objc2-foundation": "objc2.txt",
   "objc2-io-surface": APACHE,
+  "objc2-osa-kit": APACHE,
   "objc2-quartz-core": APACHE,
   "objc2-security": APACHE,
   "objc2-service-management": APACHE,

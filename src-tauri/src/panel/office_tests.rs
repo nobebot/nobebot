@@ -568,6 +568,38 @@ fn only_a_team_at_rest_makes_room_for_another_profile() {
 }
 
 #[test]
+fn an_update_waits_for_the_bots_and_the_bots_for_an_update() {
+    use std::sync::mpsc::channel;
+
+    // How the update has ended, or `None` if it could not begin. Then what came after it.
+    let update = |sim: Sim, is_done: bool| {
+        let tab = sim.tabs[0];
+        let (sender, inputs) = channel();
+        let (answer, answered) = channel();
+        let (verdict, end) = channel();
+        sender.send(Input::Rest(answer, end)).unwrap();
+        // The user gives a bot something to do in the meantime.
+        let (given, was_given) = channel();
+        let task = Input::Give {
+            tab,
+            room: None,
+            text: "Go on".into(),
+            answer: given,
+        };
+        sender.send(task).unwrap();
+        drop(sender);
+        verdict.send(is_done).unwrap();
+        crate::panel::run(sim.office, &inputs, |_| {});
+        (answered.recv().unwrap(), was_given.try_recv().is_ok())
+    };
+    let mut busy = sim();
+    busy.send(busy.tabs[0]);
+    assert_eq!(update(busy, true), (false, true));
+    assert_eq!(update(sim(), true), (true, false), "the app ends");
+    assert_eq!(update(sim(), false), (true, true), "the old version stays");
+}
+
+#[test]
 fn remembers_the_folders_whenever_the_list_changes() {
     let mut sim = sim();
     let folder = sim.dirs[1].0.clone();

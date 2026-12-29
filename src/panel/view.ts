@@ -681,6 +681,30 @@ export type InstallProblem =
   | "missing_tool"
   | "took_too_long";
 
+/** A version of NobeBot that is newer than this one, see src-tauri/src/update.rs. */
+export interface NewVersion {
+  version: string;
+  /** Markdown. */
+  notes: string;
+  /** This copy cannot replace itself, so the user has to download the new one. */
+  by_hand: boolean;
+}
+
+export type UpdateProgress =
+  | { stage: "download"; done: number; size: number | null }
+  | { stage: "install" };
+
+export type UpdateProblem =
+  | "busy"
+  | "nothing_to_do"
+  | "cancelled"
+  | "no_connection"
+  | "no_release"
+  | "no_file"
+  | "wrong_signature"
+  | "cannot_write"
+  | "failed";
+
 /** Why no terminal was opened for signing in. */
 export type SignInProblem = "not_installed" | "no_terminal";
 
@@ -811,6 +835,8 @@ export interface Settings extends Omit<Preferences, "language"> {
   profile: Profile;
   /** The window for the first start is not needed any more. */
   was_welcomed: boolean;
+  /** Whether the app looks for new versions of itself. For all profiles. */
+  looks_for_updates: boolean;
   version: string;
   /** For example "linux" and "x86_64". */
   system: [os: string, processor: string];

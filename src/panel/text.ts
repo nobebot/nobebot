@@ -3,7 +3,7 @@ import type { BotColor, BotShape } from "../../assets/shapes";
 import type { BotState } from "../animation";
 import type { Mood, News, Obstacle as DockObstacle, What } from "../dock/view";
 import { settings } from "./own";
-import type { Access, CardStop, Change, Column, DockSize, Doing, Edge, Engine, FileKind, FileProblem, FolderProblem, GitProblem, InstallProblem, Language, NoPreview, NoticeCode, Obstacle, Permissions, Picker, ProfileProblem, Role, SkillFlaw, SkillProblem, SkillReach, StepKind, Tests, TextSize, UndoAction, WriterProblem } from "./view";
+import type { Access, CardStop, Change, Column, DockSize, Doing, Edge, Engine, FileKind, FileProblem, FolderProblem, GitProblem, InstallProblem, Language, NoPreview, NoticeCode, Obstacle, Permissions, Picker, ProfileProblem, Role, SkillFlaw, SkillProblem, SkillReach, StepKind, Tests, TextSize, UndoAction, UpdateProblem, WriterProblem } from "./view";
 import type { Way } from "./skill-dialog";
 import type { View } from "./views";
 
@@ -1041,6 +1041,37 @@ const polish = {
       experiment: "Wyłączony, bo to eksperyment. Zanim go włączysz, pokażę, co to oznacza.",
       unknown: "Sprawdzam…",
     },
+  },
+  /** New versions of NobeBot itself. */
+  update: {
+    title: "Aktualizacje",
+    checks: ["Szukaj nowych wersji", "Po uruchomieniu i raz dziennie. NobeBot pyta wtedy GitHuba i nie wysyła nic o Tobie ani o Twoich projektach."] as Entry,
+    check: "Sprawdź teraz",
+    checking: "Sprawdzam…",
+    newest: "Masz najnowszą wersję.",
+    found: (version: string) => `Nowa wersja ${version}`,
+    foundHelp: "Zobacz, co się zmieniło.",
+    current: (version: string) => `Teraz używasz wersji ${version}.`,
+    notes: "Co się zmieniło",
+    noNotes: "Ta wersja nie ma opisu zmian.",
+    help: "NobeBot pobierze ją z GitHuba, sprawdzi podpis i uruchomi się ponownie. Rozmowy, zespoły i ustawienia zostaną.",
+    byHand: "Ta kopia NobeBota nie może zaktualizować się sama. Pobierz nową wersję i zainstaluj ją tak jak poprzednią. Rozmowy, zespoły i ustawienia zostaną.",
+    go: "Pobierz i zainstaluj",
+    later: "Później",
+    downloads: "Otwórz stronę pobierania",
+    installing: "Podpis się zgadza. Instaluję, a potem NobeBot uruchomi się ponownie.",
+    working: { about: "Aktualizacja jeszcze trwa.", stay: "Czekaj dalej", leave: "Przerwij" },
+    problems: {
+      busy: "Boty pracują albo trwa instalacja innego programu. Spróbuj, gdy skończą.",
+      nothing_to_do: "Nie ma tu nic do zainstalowania. Sprawdź jeszcze raz, czy jest nowa wersja.",
+      cancelled: "Anulowane.",
+      no_connection: "Nie udało się połączyć z GitHubem albo pobieranie się urwało. Sprawdź połączenie z internetem. Nic się nie zmieniło.",
+      no_release: "GitHub nie podał teraz żadnej wersji. Spróbuj później.",
+      no_file: "Jest nowa wersja, ale nie ma jej dla tego systemu.",
+      wrong_signature: "Podpis pliku się nie zgadza, więc go nie używam. Nic się nie zmieniło. Spróbuj później, a jeśli to się powtórzy, zgłoś to na GitHubie.",
+      cannot_write: "Nie udało się zapisać nowej wersji. Sprawdź wolne miejsce i prawa do folderu, w którym jest NobeBot. Stara wersja działa dalej.",
+      failed: "Coś poszło nie tak. Możesz pobrać nową wersję ze strony.",
+    } satisfies Record<UpdateProblem, string>,
   },
   install: {
     working: { about: "Instalacja jeszcze trwa.", stay: "Czekaj dalej", leave: "Przerwij" },
@@ -2462,6 +2493,36 @@ const english: typeof polish = {
       signed_out: "Not signed in. Bots that use it will not start to work.",
       experiment: "Switched off, because this is an experiment. You will see what it means before it is switched on.",
       unknown: "Checking…",
+    },
+  },
+  update: {
+    title: "Updates",
+    checks: ["Look for new versions", "After the start and once a day. NobeBot then asks GitHub, and sends nothing about you or your projects."],
+    check: "Check now",
+    checking: "Checking…",
+    newest: "You have the newest version.",
+    found: (version: string) => `New version ${version}`,
+    foundHelp: "See what has changed.",
+    current: (version: string) => `You are using version ${version} now.`,
+    notes: "What has changed",
+    noNotes: "This version has no list of changes.",
+    help: "NobeBot will download it from GitHub, check the signature and start again. Conversations, teams and settings stay.",
+    byHand: "This copy of NobeBot cannot update itself. Download the new version and install it like the one before. Conversations, teams and settings stay.",
+    go: "Download and install",
+    later: "Later",
+    downloads: "Open the download page",
+    installing: "The signature is right. Installing, and then NobeBot starts again.",
+    working: { about: "The update is still going on.", stay: "Keep waiting", leave: "Stop it" },
+    problems: {
+      busy: "The bots are working, or another program is being installed. Try again when that is done.",
+      nothing_to_do: "There is nothing to install here. Check for a new version again.",
+      cancelled: "Cancelled.",
+      no_connection: "Could not connect to GitHub, or the download was interrupted. Check your internet connection. Nothing has changed.",
+      no_release: "GitHub did not name any version. Try again later.",
+      no_file: "There is a new version, but not for this system.",
+      wrong_signature: "The signature of the file is not right, so it is not used. Nothing has changed. Try again later, and report it on GitHub if it happens again.",
+      cannot_write: "Could not save the new version. Check the free space and the permissions of the folder that NobeBot is in. The old version still works.",
+      failed: "Something went wrong. You can download the new version from the page.",
     },
   },
   install: {

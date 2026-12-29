@@ -4,6 +4,7 @@ import { button, el, find } from "./dom";
 import { setUpProfile } from "./profile";
 import { setUpSettings, showSettings } from "./settings";
 import { text } from "./text";
+import { setUpUpdates } from "./update";
 
 /** The buttons on the far left, and quitting the app. */
 export async function setUpTools(): Promise<void> {
@@ -16,6 +17,7 @@ export async function setUpTools(): Promise<void> {
   });
 
   await setUpConfirmation();
+  await setUpUpdates();
 }
 
 /** The app asks before it interrupts the agent. */

@@ -80,6 +80,17 @@ fn the_first_profile_gets_everything_from_older_versions() {
 }
 
 #[test]
+fn looks_for_updates_until_the_user_turns_it_off() {
+    let temp = TempDir::new();
+    let profiles = load(&temp);
+    assert!(profiles.get().looks_for_updates);
+    profiles.change(|shared| shared.looks_for_updates = false);
+    let second = create(&profiles, "Work");
+    profiles.select(&second);
+    assert!(!load(&temp).get().looks_for_updates, "for all profiles");
+}
+
+#[test]
 fn an_id_stays() {
     let temp = TempDir::new();
     let profiles = load(&temp);

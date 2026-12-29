@@ -268,8 +268,15 @@ button.primary:hover:not(:disabled) {
   color: var(--text);
 }
 
-#open-settings {
+/* The first one of them that is there. */
+#open-update,
+#open-update[hidden] + #open-settings {
   margin-top: auto;
+}
+
+/* Quiet, because it can wait. */
+#open-update {
+  color: var(--accent);
 }
 
 #teams {
@@ -3690,6 +3697,24 @@ i.level-4 {
   /* Only what is in sight is laid out. */
   content-visibility: auto;
   contain-intrinsic-height: auto 3600px;
+  user-select: text;
+}
+
+/* A new version. Only the list of changes scrolls. */
+#update[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 100px);
+}
+
+#update .sheet {
+  min-height: 4em;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--back);
+  overflow-y: auto;
   user-select: text;
 }
 

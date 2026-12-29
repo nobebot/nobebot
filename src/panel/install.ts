@@ -205,7 +205,7 @@ export function commandLine(command: string): HTMLElement {
   return el("div", "command", line, copy);
 }
 
-function size(bytes: number): string {
+export function size(bytes: number): string {
   const format = new Intl.NumberFormat(language === "polish" ? "pl" : "en", {
     style: "unit",
     unit: "megabyte",

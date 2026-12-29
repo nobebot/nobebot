@@ -10,7 +10,7 @@ pub use cards::change_view;
 use std::{
     collections::{BTreeMap, HashMap},
     path::{Path, PathBuf},
-    sync::mpsc::Sender,
+    sync::mpsc::{Receiver, Sender},
 };
 
 use super::{
@@ -145,6 +145,9 @@ pub enum Input {
     /// The user wants another profile. Ends the office, if nobody is working.
     /// Answers whether it has ended, and only when everything is on the disk.
     Leave(Sender<bool>),
+    /// Something else needs all teams to rest until it says how it has ended. After
+    /// `true`, the office ends as well. Answers whether they do.
+    Rest(Sender<bool>, Receiver<bool>),
     /// The app ends, so everything has to be on the disk. Answers when it is.
     Save(Sender<()>),
 }
@@ -345,8 +348,8 @@ impl<W: World> Office<W> {
             Input::ClearHistory(answer) => {
                 let _ = answer.send(self.clear_history());
             }
-            // Only `run` can end the office.
-            Input::Leave(answer) => {
+            // Only `run` can end the office or let it wait.
+            Input::Leave(answer) | Input::Rest(answer, _) => {
                 let _ = answer.send(false);
             }
             Input::RestartAgents => {
