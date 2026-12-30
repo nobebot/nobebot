@@ -23,17 +23,17 @@ done on your own computer, in a clone of the repository after `npm ci`.
    branches and other workflows never get what is in it.
 
    ```sh
-   gh api -X PUT repos/nobebot/nobebot/environments/release -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
-   gh api -X POST repos/nobebot/nobebot/environments/release/deployment-branch-policies -f name="v*" -f type=tag
+   gh api -X PUT repos/noberun/nobebot/environments/release -F "deployment_branch_policy[protected_branches]=false" -F "deployment_branch_policy[custom_branch_policies]=true"
+   gh api -X POST repos/noberun/nobebot/environments/release/deployment-branch-policies -f name="v*" -f type=tag
    ```
 
 3. **Give it the key and the password.** The second command asks for the password. Do not add them
    as secrets of the whole repository.
 
    ```sh
-   gh secret set TAURI_SIGNING_PRIVATE_KEY --env release -R nobebot/nobebot < ~/.tauri/nobebot.key
-   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --env release -R nobebot/nobebot
-   gh secret list --env release -R nobebot/nobebot
+   gh secret set TAURI_SIGNING_PRIVATE_KEY --env release -R noberun/nobebot < ~/.tauri/nobebot.key
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --env release -R noberun/nobebot
+   gh secret list --env release -R noberun/nobebot
    ```
 
 4. **Keep a copy** of `~/.tauri/nobebot.key` in a place that is not this computer, such as a USB
@@ -59,7 +59,7 @@ signed.
 4. Merge it, and wait for a green CI on `main`. Windows only runs by hand:
 
    ```sh
-   gh workflow run ci.yml -R nobebot/nobebot --ref main -f platforms=windows
+   gh workflow run ci.yml -R noberun/nobebot --ref main -f platforms=windows
    ```
 
 5. Tag that commit on `main`:

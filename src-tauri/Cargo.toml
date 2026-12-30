@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A team of pixel-art bots, run by your coding agents, that works on your projects"
 authors = ["NobeBot"]
 license = "PolyForm-Noncommercial-1.0.0"
-repository = "https://github.com/nobebot/nobebot"
+repository = "https://github.com/noberun/nobebot"
 edition = "2024"
 publish = false
 

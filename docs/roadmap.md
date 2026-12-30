@@ -469,7 +469,7 @@ New programs come from the installers of their publishers, updates from our own 
 With the [updater plugin of Tauri](https://v2.tauri.app/plugin/updater/), only from
 `src-tauri/src/update.rs`. The pages have no permission for the commands of the plugin.
 
-- **Where from:** `latest.json` of the latest release of nobebot/nobebot. GitHub leaves out drafts
+- **Where from:** `latest.json` of the latest release of noberun/nobebot. GitHub leaves out drafts
   and pre-releases there. `https_only` also holds for the server that GitHub leads to.
 - **What is trusted:** only the signature. `latest.json` itself is not signed, so somebody who could
   change it could name an old file as a new version. `requireSignedVersion` prevents that, because

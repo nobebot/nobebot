@@ -60,7 +60,7 @@ test("only files with the right signature get on the list", () => {
     put("nobebot_0.2.0_amd64.AppImage", "linux", image);
     put("NobeBot_0.2.0_x64-setup.exe", "windows", setup);
     writeFileSync(join(folder, "nobebot_0.2.0_amd64.deb"), "only to download");
-    const from = "https://github.com/nobebot/nobebot/releases/download/v0.2.0";
+    const from = "https://github.com/noberun/nobebot/releases/download/v0.2.0";
     assert.deepEqual(list(), {
       version: "0.2.0",
       notes: "- Two",

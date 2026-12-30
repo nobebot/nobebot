@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
-const DOWNLOADS = "https://github.com/nobebot/nobebot/releases/download";
+const DOWNLOADS = "https://github.com/noberun/nobebot/releases/download";
 
 interface System {
   /** What the updater calls it. */

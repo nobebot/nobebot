@@ -5,6 +5,8 @@
 NobeBot is a desktop app in which a team of small pixel-art bots, run by the coding agents that
 you already use, works on your projects while you watch, answer and decide.
 
+**Website:** [nobe.run](https://nobe.run), with a demo that you can try in the browser.
+
 <p align="center"><img src="docs/demo.gif" alt="A bot in NobeBot answers in the chat and changes two files. Then the team works on the cards of a board, and an accepted card moves to Done." width="800"></p>
 
 > **Status:** version 0.1, early development. [Download it](#installing) for Linux, or as a beta for
@@ -53,7 +55,7 @@ The [guide](docs/guide.md) describes all of it in detail.
 ## Installing
 
 Get the file for your system from the
-[latest release](https://github.com/nobebot/nobebot/releases/latest):
+[latest release](https://github.com/noberun/nobebot/releases/latest):
 
 | System | File | Updates |
 | --- | --- | --- |
@@ -106,7 +108,7 @@ See [what they send](#privacy).
 ## Building it yourself
 
 ```sh
-git clone https://github.com/nobebot/nobebot.git
+git clone https://github.com/noberun/nobebot.git
 cd nobebot
 npm ci
 npm run tauri dev
@@ -202,4 +204,4 @@ noncommercial purpose.
 - **Logos** of models and providers: trademarks of their owners, see
   [docs/third-party.md](docs/third-party.md).
 
-Required Notice: Copyright (c) 2026 NobeBot (https://github.com/nobebot/nobebot)
+Required Notice: Copyright (c) 2026 NobeBot (https://github.com/noberun/nobebot)

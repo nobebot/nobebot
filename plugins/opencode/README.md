@@ -70,6 +70,6 @@ npm run test:plugin
 
 The plugin is a part of NobeBot and source-available under the
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0).
-Commercial use needs a [commercial license](https://github.com/nobebot/nobebot/blob/main/COMMERCIAL.md).
+Commercial use needs a [commercial license](https://github.com/noberun/nobebot/blob/main/COMMERCIAL.md).
 
-Required Notice: Copyright (c) 2026 NobeBot (https://github.com/nobebot/nobebot)
+Required Notice: Copyright (c) 2026 NobeBot (https://github.com/noberun/nobebot)

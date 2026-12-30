@@ -116,7 +116,7 @@ function showUpdate(): void {
 /** Leads to the browser. The address is there for everybody who wants to go there on their own. */
 function downloads(className = ""): HTMLButtonElement {
   const open = button(text.update.downloads, className, () => void invoke("open_downloads"));
-  hint(open, "github.com/nobebot/nobebot/releases/latest");
+  hint(open, "github.com/noberun/nobebot/releases/latest");
   return open;
 }
 

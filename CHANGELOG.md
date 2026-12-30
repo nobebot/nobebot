@@ -8,7 +8,7 @@ What is new in every version. NobeBot shows the part about a new version before 
 
 The first version of NobeBot, for Linux and Windows. A version for macOS is on its way.
 
-**The version for Windows is a beta.** It has hardly been used yet, so please [report](https://github.com/nobebot/nobebot/issues) what does not work. Its installer has no certificate yet, so Windows may warn about an unknown publisher or block it. [Read this before you install it](https://github.com/nobebot/nobebot#installing).
+**The version for Windows is a beta.** It has hardly been used yet, so please [report](https://github.com/noberun/nobebot/issues) what does not work. Its installer has no certificate yet, so Windows may warn about an unknown publisher or block it. [Read this before you install it](https://github.com/noberun/nobebot#installing).
 
 - A team of pixel-art bots works on your projects, with OpenCode, Codex, Antigravity or, as an experiment, Claude Code.
 - A dock on the desktop shows what every bot does, and lets you answer and allow things.
