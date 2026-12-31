@@ -7,7 +7,7 @@ privately in one of these ways:
 
 - On GitHub: open the **Security** tab of this repository and choose
   **Report a vulnerability**.
-- By email: [nobebot@proton.me](mailto:nobebot@proton.me).
+- By email: [hi@nobe.run](mailto:hi@nobe.run).
 
 Please describe what an attacker could do, how to reproduce it, and which version or
 commit, operating system and engine (OpenCode, Antigravity, Claude Code or Codex) you used.

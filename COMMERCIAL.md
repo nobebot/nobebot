@@ -6,7 +6,7 @@ For everything else you need a commercial license.
 
 **Commercial licenses are not for sale yet.** Until you have one, commercial use is not
 allowed. If you are interested, or not sure whether you need one, write to
-[nobebot@proton.me](mailto:nobebot@proton.me).
+[hi@nobe.run](mailto:hi@nobe.run).
 
 This page explains the license in simple words. If it differs from [LICENSE](LICENSE), the
 license counts.
